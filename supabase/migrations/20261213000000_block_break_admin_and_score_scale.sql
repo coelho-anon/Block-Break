@@ -83,6 +83,31 @@ create policy "Block Break admins can delete leaderboard"
 grant update (nickname, score) on public.block_break_leaderboard to authenticated;
 grant delete on public.block_break_leaderboard to authenticated;
 
+-- Bloqueio básico também no banco: o filtro do navegador pode ser contornado
+-- por chamadas diretas à API, então apelidos explícitos são barrados aqui.
+create or replace function public.block_break_reject_offensive_nickname()
+returns trigger
+language plpgsql
+set search_path = public, pg_temp
+as $
+declare
+  normalized text;
+begin
+  normalized := lower(regexp_replace(coalesce(new.nickname, ''), '[^[:alnum:]]+', ' ', 'g'));
+  if normalized ~ '(^| )(cu|buceta|caralho|corno|fdp|filhadaputa|merda|piranha|porra|puta|puto|bosta|viado|nigger|nigga|macaco|macaca|macacos|macacas)($| )' then
+    raise exception 'Apelido não permitido para o leaderboard.'
+      using errcode = 'check_violation';
+  end if;
+  return new;
+end;
+$;
+
+drop trigger if exists block_break_nickname_moderation on public.block_break_leaderboard;
+create trigger block_break_nickname_moderation
+before insert or update of nickname on public.block_break_leaderboard
+for each row execute function public.block_break_reject_offensive_nickname();
+
+
 -- Depois de criar sua conta em Authentication > Users, execute no SQL Editor:
 -- insert into public.block_break_admins(user_id)
 -- select id from auth.users where email = 'SEU_EMAIL_DE_LOGIN'
