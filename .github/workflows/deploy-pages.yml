@@ -24,13 +24,11 @@ jobs:
       - name: Configure Pages
         uses: actions/configure-pages@v5
 
-      - name: Extract game version
+      - name: Prepare game files
         run: |
-          test -f Block-Break-desafios-v3.zip
-          mkdir -p extracted _site
-          unzip -q Block-Break-desafios-v3.zip -d extracted
-          test -f extracted/Block-Break-main/index.html
-          cp -R extracted/Block-Break-main/. _site/
+          mkdir -p _site/supabase/migrations
+          cp index.html Frutinhas.html nickname-filter.js COMPETICOES.md _site/
+          cp supabase/migrations/*.sql _site/supabase/migrations/
           touch _site/.nojekyll
 
       - name: Upload Pages artifact
