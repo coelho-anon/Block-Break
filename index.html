@@ -521,7 +521,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 let pname='';try{pname=localStorage.getItem('frutinhas-name')||''}catch(e){}
 let pending=0,sending=0,finTok=0,finTotal=0,rkFix=null,dnDown=0,cfDown=0;
-const fmt=n=>Number(n||0).toLocaleString('pt-BR'),fmtPts=n=>fmt(Math.round(Number(n||0)/100)),small=()=>matchMedia('(max-height:520px)').matches;
+const fmt=n=>Number(n||0).toLocaleString('pt-BR'),fmtPts=n=>fmt(Math.round(Number(n||0))),small=()=>matchMedia('(max-height:520px)').matches;
 const XSVG='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 function showCard(h,cls){const cd=$('card');rkFix=null;cd.className='card'+(cls?' '+cls:'');cd.innerHTML=h;const b=document.createElement('button');b.type='button';b.className='xb';b.setAttribute('aria-label','Fechar janela');b.innerHTML=XSVG;b.onclick=requestClose;cd.prepend(b);$('ov').classList.add('show');cd.animate([{transform:'scale(.7)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:350,easing:'cubic-bezier(.3,1.6,.5,1)'})}
 function hideConfirm(){$('cf').classList.remove('show')}
