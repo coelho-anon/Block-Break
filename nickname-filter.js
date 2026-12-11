@@ -20,7 +20,7 @@
     "bundao", "bondao", "bunduda", "bundudo",
     "viado", "viada", "viadinho", "vagabundo", "vagabunda",
     "bosta", "bostao", "bostinha", "cuzao", "cuzinho",
-    "pqp", "vsf", "tnc", "bct", "bcta",
+    "pqp", "vsf", "tnc", "bct", "bcta", "bcta",
     "bitch", "fuck", "fucker", "fucking", "motherfucker",
     "shit", "bullshit", "asshole", "bastard", "slut", "whore",
     "nigger", "nigga"
