@@ -253,8 +253,7 @@ g.forEach(col=>col.forEach(t=>t&&(t.nw=0)));
 for(let a=0;a<COLS;a++){const col=g[a].filter(t=>t),miss=ROWS-col.length,top=Math.min(0,col.length?col[0].y:0);for(let i=0;i<miss;i++)col.unshift(Object.assign(nt(rk(),top-1-i,a),R()<.025?{pw:R()<.5?'row':'col'}:{}));g[a]=col}
 boardDirty=true;
 const gp=Math.round(n*10*Math.max(1,n-2)*(1+streak*.5));pts+=gp;tot+=gp;fruitMeter+=n;updateComboHud();updateRaceVisual();
-if(n>=4){const praise=PRAISE[(streak+n)%PRAISE.length];floatCombo(sx/Math.max(1,n),sy/Math.max(1,n),gp,praise);$('msg').innerHTML=`${praise} <span style="color:${C[k]}">Combo x${Math.max(1,streak)}!</span>`}
-let m=nsp&&!keep?`<span style="color:${C[k]}">BOOM!</span> ${n} frutas!`:`Você quebrou <span style="color:${C[k]}">${n} ${N[k]}</span>!`;if(keep)m+=`<br>Ganhou ${{row:'um foguete',col:'um foguete',cross:'um raio cruzado',nova:'uma explosão nova',bomb:'uma bomba',rain:'um arco-íris'}[t0.pw]}!`;else if(fs)m+='<br>🔥 MODO FÚRIA!';else if(streak>1)m+=`<br>Combo x${streak}!`;
+const praise=n>=3?PRAISE[(streak+n)%PRAISE.length]:'';if(praise)floatCombo(sx/Math.max(1,n),sy/Math.max(1,n),gp,praise);let m=nsp&&!keep?`<span style="color:${C[k]}">BOOM!</span> ${n} frutas!`:`Você quebrou <span style="color:${C[k]}">${n} ${N[k]}</span>!`;if(praise)m+='<br><b>'+praise+'</b>';if(keep)m+=`<br>Ganhou ${{row:'um foguete',col:'um foguete',cross:'um raio cruzado',nova:'uma explosão nova',bomb:'uma bomba',rain:'um arco-íris'}[t0.pw]}!`;else if(fs)m+='<br>🔥 MODO FÚRIA!';else if(streak>1)m+=`<br>Combo x${streak}!`;
 if(CH){carry+=n;pts=goal}else if(fruitMeter>=goal){fruitMeter-=goal;charge()}
 $('msg').innerHTML=m;$('fill').style.width=Math.min(100,fruitMeter/goal*100)+'%';$('ptxt').textContent=Math.min(5,Math.floor(fruitMeter/6))+'/5'}
 cv.addEventListener('pointerdown',tap);
