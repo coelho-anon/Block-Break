@@ -28,7 +28,7 @@ jobs:
       - name: Prepare game files
         run: |
           mkdir -p _site/supabase/migrations
-          cp index.html Frutinhas.html nickname-filter.js COMPETICOES.md _site/
+          cp index.html Frutinhas.html nickname-filter.js COMPETICOES.md admin.html _site/
           cp supabase/migrations/*.sql _site/supabase/migrations/
           touch _site/.nojekyll
 
