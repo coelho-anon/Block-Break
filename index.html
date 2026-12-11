@@ -303,6 +303,18 @@ button:focus-visible{outline:3px solid #ffc800;outline-offset:3px}
 #raceHud .raceTag i{width:14px;height:14px;font-size:9px;display:grid;place-items:center;border-radius:50%;color:#fff}
 #raceHud .raceLane::after{content:attr(data-v);position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:12px;font-weight:900;color:var(--tx);text-shadow:0 0 4px var(--bg)}
 #raceHud .raceLane.lead{box-shadow:0 0 0 2px #ffc800,0 0 14px rgba(255,200,0,.55)}
+/* HUD da corrida: linhas independentes, combo sempre abaixo e mensagens acima do tabuleiro */
+#hudLeft{position:relative;z-index:3;display:flex;flex:0 0 auto;flex-direction:column;align-items:stretch;justify-content:flex-start;width:100%;min-width:0;gap:10px}
+#raceHud{position:relative;z-index:2;display:none;width:100%;height:auto;min-height:0;padding:0 2px;gap:4px;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(2,42px);align-content:start;overflow:visible}
+#raceHud.show{display:grid}
+#raceHud .raceLane{position:relative;width:100%;height:24px;min-height:24px;margin:15px 0 0;overflow:visible;isolation:isolate}
+#raceHud .raceFill{z-index:1;display:block;min-width:0;will-change:width}
+#raceHud .raceTag{z-index:3;max-width:72%;white-space:nowrap}
+#raceHud .raceLane::after{z-index:2}
+#comboHud{position:relative;z-index:3;display:flex;width:100%;flex:none;margin:0;order:2}
+#msg{position:relative;z-index:4;flex:none;isolation:isolate}
+#modes{position:relative;z-index:3}
+
 </style></head><body>
 <div id="bgG" class="bgg"></div><div id="bgR" class="bgg"></div>
 <div id="app">
