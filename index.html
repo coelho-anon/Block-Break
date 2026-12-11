@@ -110,7 +110,7 @@ N=['Mirtilos','Maçãs','Limões','Morangos','Uvas','Laranjas'],COLS=5,ROWS=6;
 const cv=document.getElementById('c'),x=cv.getContext('2d'),$=id=>document.getElementById(id);
 let t0g=0,over=0,tot=0,B=[],heat=0,M=0,spd=0,fire=0,lock=0,S,W,H,dpr,g=[],P=[],L=[],tr=0,zoom=1,zt=1,fx=0,fy=0,inten=0,ec=C[0],streak=0,pts=0,goal=400,lvl=1,last=performance.now(),glT=0;
 const R=Math.random,rk=()=>R()*5|0;
-function size(){const vw=Math.min(innerWidth,document.documentElement.clientWidth||innerWidth),vh=Math.min(innerHeight,document.documentElement.clientHeight||innerHeight),landscape=vw>vh&&vh<700;document.body.classList.toggle('landscape',landscape);const aw=landscape?vw*.58-52:vw-84;const ah=landscape?vh-62:vh-330;S=Math.max(20,Math.min(64,Math.floor(Math.min(aw/COLS,ah/ROWS))));W=S*COLS;H=S*ROWS;dpr=Math.min(2,devicePixelRatio||1);M=Math.round(S*1.05);cv.width=Math.round((W+2*M)*dpr);cv.height=Math.round((H+2*M)*dpr);cv.style.width=W+2*M+'px';cv.style.height=H+2*M+'px';cv.style.left=cv.style.top=10-M+'px';$('sp').style.width=W+'px';$('sp').style.height=H+'px';$('board').style.width=(W+20)+'px';$('board').style.height=(H+20)+'px';fx=W/2;fy=H/2}
+function size(){const vw=Math.min(innerWidth,document.documentElement.clientWidth||innerWidth),vh=Math.min(innerHeight,document.documentElement.clientHeight||innerHeight),landscape=vw>vh&&vh<700;document.body.classList.toggle('landscape',landscape);const aw=landscape?vw*.58-40:vw-32;const ah=landscape?vh-48:vh-250;const scale=Math.min(aw/(COLS+2.1),ah/(ROWS+2.1));S=Math.max(18,Math.min(64,Math.floor(scale)));W=S*COLS;H=S*ROWS;dpr=Math.min(2,devicePixelRatio||1);M=Math.round(S*1.05);cv.width=Math.round((W+2*M)*dpr);cv.height=Math.round((H+2*M)*dpr);cv.style.width=W+2*M+'px';cv.style.height=H+2*M+'px';cv.style.left=cv.style.top=10-M+'px';$('sp').style.width=W+'px';$('sp').style.height=H+'px';$('board').style.width=(W+20)+'px';$('board').style.height=(H+20)+'px';fx=W/2;fy=H/2}
 const nt=(k,y)=>({k,y,vy:0,sc:.6,sq:0,wob:0,gl:0,ox:0,oy:0,kx:0,ky:0,nw:1,hot:0});
 function init(){for(let c=0;c<COLS;c++){g[c]=[];for(let r=0;r<ROWS;r++)g[c][r]=nt(rk(),r-ROWS-1)}}
 function ensure(){if(hasMove())return;const nw=[];g.forEach((col,c)=>col.forEach((t,r)=>t.nw&&nw.push([c,r])));if(!nw.length)nw.push([rk()%COLS,0]);
@@ -271,5 +271,5 @@ try{const top=await sendGlobalScore(pname,total);$('fin').innerHTML=`<p>Ranking 
 catch(err){console.error('Falha no ranking global:',err);$('er').textContent='Não foi possível salvar no ranking. Tente novamente.';button.disabled=false;button.textContent='Tentar novamente'}}
 };
 step()}
-size();init();if(pname)start('rank');else{start('inf');askName()}addEventListener('resize',size);requestAnimationFrame(loop);
+size();init();if(pname)start('rank');else{start('inf');askName()}addEventListener('resize',size,{passive:true});addEventListener('orientationchange',()=>setTimeout(size,120),{passive:true});if(window.visualViewport)visualViewport.addEventListener('resize',size,{passive:true});requestAnimationFrame(loop);
 </script></body></html>
