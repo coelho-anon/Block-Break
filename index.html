@@ -88,8 +88,7 @@ button:focus-visible{outline:3px solid #ffc800;outline-offset:3px}
 @media (min-aspect-ratio:11/10) and (max-height:700px){
   #app{display:grid;max-width:1000px;grid-template-columns:minmax(150px,.85fr) minmax(0,1.15fr);grid-template-rows:auto auto auto minmax(0,1fr) auto;align-items:center;gap:8px 14px}
   #top{grid-column:1;grid-row:1}
-  #raceHud{grid-column:1;grid-row:2}
-  #cbar{grid-column:1;grid-row:3;width:100%}
+  #cbar{display:none!important}
   #msg{grid-column:1;grid-row:4;height:auto;min-height:0;max-height:100%;font-size:clamp(14px,2.6vw,24px)}
   #modes{grid-column:1;grid-row:5}
   #bw{grid-column:2;grid-row:1/6;height:100%;align-self:stretch;justify-self:stretch}
@@ -187,9 +186,9 @@ button:focus-visible{outline:3px solid #ffc800;outline-offset:3px}
 </style></head><body>
 <div id="bgG" class="bgg"></div><div id="bgR" class="bgg"></div>
 <div id="app">
-<div id="top"><div class="bar" style="height:28px;flex:1"><div id="fire" style="height:100%;width:100%;border-radius:14px;background:#58cc02;transition:width .2s linear"></div><div id="ttxt" style="position:absolute;inset:0;display:grid;place-items:center;font-size:16px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.45)">0:30</div></div><div id="score">0</div></div>
-<div id="raceHud" aria-label="Comparação de ritmo"><div class="raceLane" id="racePlayerLane"><div class="raceFill" id="racePlayer"></div><span class="raceTag" id="racePlayerTag"><i>E</i><b>Eu · #—</b></span></div><div class="raceLane" id="raceRivalLane"><div class="raceFill" id="raceRival"></div><span class="raceTag" id="raceRivalTag"><i>R</i><b>Rival · #—</b></span></div></div><div class="bar" id="cbar"><div id="fill"></div><div id="ptxt">0/5</div></div>
-<div id="bw"><div id="board"><div id="sp"></div><canvas id="c"></canvas></div></div>
+<div id="top"><div id="score">0</div><div class="bar" style="height:28px;flex:1"><div id="fire" style="height:100%;width:100%;border-radius:14px;background:#58cc02;transition:width .2s linear"></div><div id="ttxt" style="position:absolute;inset:0;display:grid;place-items:center;font-size:16px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.45)">0:30</div></div></div>
+<div class="bar" id="cbar"><div id="fill"></div><div id="ptxt">0/5</div></div>
+<div id="bw"><div id="board"><div id="sp"></div><canvas id="c"></canvas></div><div id="raceHud" aria-label="Desafio em tempo real"><div class="raceLane" id="racePlayerLane"><div class="raceFill" id="racePlayer"></div><span class="raceTag" id="racePlayerTag"><i>E</i><b>Eu · #—</b></span></div><div class="raceLane" id="raceRivalLane"><div class="raceFill" id="raceRival"></div><span class="raceTag" id="raceRivalTag"><i>R</i><b>Rival · #—</b></span></div></div></div>
 <div id="msg">Toque em 3 ou mais frutas iguais juntinhas.</div>
 <div id="modes"><button data-m="rank"><span class="ic" style="--a:#ffc800;--b:#e0a800"><svg viewBox="0 0 24 24" width="26" height="26" fill="#fff"><path d="M6 3h12v2h3v2.5A4.5 4.5 0 0 1 17 12a5.5 5.5 0 0 1-4 3.4V18h3v3H8v-3h3v-2.6A5.5 5.5 0 0 1 7 12a4.5 4.5 0 0 1-4-4.5V5h3zm0 4H5v.5A2.5 2.5 0 0 0 6.2 9.6 7 7 0 0 1 6 8zm12 0v1a7 7 0 0 1-.2 1.6A2.5 2.5 0 0 0 19 7.5V7z"/></svg></span><span><b>Ranqueado</b><small>30 segundos</small></span></button><button data-m="inf"><span class="ic" style="--a:#ce82ff;--b:#a560e8"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M12 12c-2-2.5-3.5-4-5.5-4a4 4 0 0 0 0 8c2 0 3.5-1.5 5.5-4s3.5-4 5.5-4a4 4 0 0 1 0 8c-2 0-3.5-1.5-5.5-4z"/></svg></span><span><b>Treinamento</b><small>sem tempo</small></span></button></div>
 </div>
