@@ -19,7 +19,7 @@
     "retardado", "retardada", "retardados", "retardadas",
     "bundao", "bondao", "bunduda", "bundudo",
     "viado", "viada", "viadinho", "vagabundo", "vagabunda",
-    "bosta", "bostao", "bostinha", "cuzao", "cuzinho",
+    "bosta", "bostao", "bostinha", "cu", "cuzao", "cuzinho", "macaco", "macaca", "macacos", "macacas",
     "pqp", "vsf", "tnc", "bct", "bcta", "bcta",
     "bitch", "fuck", "fucker", "fucking", "motherfucker",
     "shit", "bullshit", "asshole", "bastard", "slut", "whore",
