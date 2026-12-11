@@ -24,11 +24,11 @@ button:focus-visible{outline:3px solid #ffc800;outline-offset:3px}
 #edge{position:fixed;inset:0;pointer-events:none}
 #app{position:relative}
 .bgg{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .8s}
-#bgG{background:linear-gradient(to top,rgba(88,204,2,.3),rgba(88,204,2,.08) 30%,transparent 65%)}
-#bgR{background:linear-gradient(to top,rgba(255,75,75,.32),rgba(255,75,75,.09) 30%,transparent 65%)}
+#bgG{background:linear-gradient(to top,rgba(88,204,2,.38),rgba(88,204,2,.12) 30%,transparent 65%)}
+#bgR{background:linear-gradient(to top,rgba(255,75,75,.40),rgba(255,75,75,.13) 30%,transparent 65%)}
 .ov{position:fixed;inset:0;display:none;place-items:center;background:rgba(19,31,36,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);z-index:8;padding:20px}
 .ov.show{display:grid}
-.card{width:100%;max-width:360px;max-height:88vh;overflow:auto;box-sizing:border-box;background:var(--bg);border:2px solid var(--track);border-radius:24px;box-shadow:0 6px 0 var(--track);padding:22px;text-align:center}
+.card{position:relative;width:100%;max-width:360px;max-height:88vh;overflow:auto;box-sizing:border-box;background:var(--bg);border:2px solid var(--track);border-radius:24px;box-shadow:0 6px 0 var(--track);padding:22px;text-align:center}
 .card h2{margin:0 0 4px;font-size:26px}
 .card p{margin:0 0 12px;color:var(--mut);font-weight:800}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-radius:14px;background:var(--track);margin:6px 0;opacity:0;transform:scale(.8);transition:.25s cubic-bezier(.3,1.6,.5,1);font-size:15px;text-align:left}
@@ -102,6 +102,7 @@ canvas{max-width:none}
 <div id="modes"><button data-m="rank"><span class="ic" style="--a:#ffc800;--b:#e0a800"><svg viewBox="0 0 24 24" width="26" height="26" fill="#fff"><path d="M6 3h12v2h3v2.5A4.5 4.5 0 0 1 17 12a5.5 5.5 0 0 1-4 3.4V18h3v3H8v-3h3v-2.6A5.5 5.5 0 0 1 7 12a4.5 4.5 0 0 1-4-4.5V5h3zm0 4H5v.5A2.5 2.5 0 0 0 6.2 9.6 7 7 0 0 1 6 8zm12 0v1a7 7 0 0 1-.2 1.6A2.5 2.5 0 0 0 19 7.5V7z"/></svg></span><span><b>Ranqueado</b><small>30 segundos</small></span></button><button data-m="inf"><span class="ic" style="--a:#ce82ff;--b:#a560e8"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M12 12c-2-2.5-3.5-4-5.5-4a4 4 0 0 0 0 8c2 0 3.5-1.5 5.5-4s3.5-4 5.5-4a4 4 0 0 1 0 8c-2 0-3.5-1.5-5.5-4z"/></svg></span><span><b>Infinito</b><small>sem tempo</small></span></button></div>
 </div>
 <div id="blur"></div><div id="edge"></div><div id="cd"></div><div id="ov" class="ov"><div class="card" id="card"></div></div>
+<script src="nickname-filter.js"></script>
 <script>
 const C=['#1cb0f6','#58cc02','#ffc800','#ff4b4b','#ce82ff','#ff9600'],
 D=['#1899d6','#58a700','#e0a800','#d92b2b','#a560e8','#e08200'],
@@ -230,24 +231,45 @@ const a=Math.round(inten*200).toString(16).padStart(2,'0');$('edge').style.boxSh
 let waited=0;
 function loop(now){const k=Math.min(3,(now-last)/16.7);last=now;draw(now,k);orbs(k);if(!busy()&&!hasMove()&&!g.some(c=>c.some(t=>t.pw)))shuffle();spd=Math.max(0,spd-.0035*k);heat=Math.max(0,heat-.0008*k);hud(now);
 requestAnimationFrame(loop)}
-const BAD=['porra','caralh','merd','puta','puto','putinh','bucet','bocet','cu','cuzao','foda','fode','fodi','fudi','viado','veado','bicha','arrombad','otario','idiota','burro','retardad','vagabund','piranha','pau','pinto','rola','xota','xoxota','penis','vagina','sexo','fdp','vsf','pqp','krl','crl','tnc','nazi','hitler','macaco','corno','safad','punheta','fuck','shit','bitch','dick','cock','pussy','nigg','cunt','whore','slut','fag','rape','estupr','bosta','desgra'];
-const clean=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/0/g,'o').replace(/[1!|]/g,'i').replace(/3/g,'e').replace(/[4@]/g,'a').replace(/[5$]/g,'s').replace(/7/g,'t');
-function okName(s){s=s.trim();if(s.length<2||s.length>12)return 'Use de 2 a 12 caracteres.';if(!/^[\p{L}\p{N} ]+$/u.test(s))return 'Só letras, números e espaço.';const c=clean(s),j=c.replace(/[^a-z]/g,'').replace(/computa|deputad|reputa|imputa|disputa/g,''),tk=c.split(/[^a-z]+/);if(BAD.some(w=>w.length<=3?tk.includes(w)||j===w:j.includes(w)))return 'Esse nome não rola 😅 Escolha outro.';return ''}
+function okName(s){s=s.trim();if(s.length<2||s.length>12)return 'Use de 2 a 12 caracteres.';if(!/^[\\p{L}\\p{N} ]+$/u.test(s))return 'Só letras, números e espaço.';if(window.ImpactNicknameFilter?.isOffensive(s))return 'Esse nome não rola 😅 Escolha outro.';return ''}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 let pname='';try{pname=localStorage.getItem('frutinhas-name')||''}catch(e){}
-function showCard(h){$('card').innerHTML=h;$('ov').classList.add('show');$('card').animate([{transform:'scale(.7)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:350,easing:'cubic-bezier(.3,1.6,.5,1)'})}
+function closeCard(){if(!confirm('Deseja descartar a pontuação desta partida e fechar a janela?'))return;hideCard()}
+function showCard(h){$('card').innerHTML=h;const x=document.createElement('button');x.type='button';x.textContent='×';x.setAttribute('aria-label','Fechar janela');x.style.cssText='position:absolute;right:10px;top:8px;width:36px;height:36px;border:0;border-radius:50%;background:var(--track);color:var(--tx);font:900 25px Nunito;cursor:pointer;z-index:2';x.onclick=closeCard;$('card').prepend(x);$('ov').classList.add('show');$('card').animate([{transform:'scale(.7)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:350,easing:'cubic-bezier(.3,1.6,.5,1)'})}
 function hideCard(){$('ov').classList.remove('show')}
+$('ov').addEventListener('click',e=>{if(e.target===$('ov'))closeCard()});
 function saveName(v){const e=okName(v);if(e){$('er').textContent=e;$('nm').animate([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'none'}],200);return 0}pname=v.trim();try{localStorage.setItem('frutinhas-name',pname)}catch(e){}return 1}
 function askName(){showCard(`<h2>Quem vai jogar?</h2><p>Seu nome aparece no ranking.</p><input id="nm" maxlength="12" placeholder="Seu nome" autocomplete="off"><div class="err" id="er"></div><button id="ok">Bora jogar!</button>`);const go=()=>{if(saveName($('nm').value)){hideCard();start('rank')}};$('ok').onclick=go;$('nm').onkeydown=e=>{if(e.key==='Enter')go()}}
+const SUPABASE_URL='https://dcuikoeqxkuprjaonbdp.supabase.co';
+const SUPABASE_KEY='sb_publishable_ClyCrw25sd5Iih6jQ7QIqA_QFtv1CgH';
+async function sendGlobalScore(nickname,score){
+ const payload={nickname,score,best:score,combo:ST.big};
+ const headers={apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY,'Content-Type':'application/json',Prefer:'return=minimal'};
+ let response=await fetch(SUPABASE_URL+'/rest/v1/leaderboard',{method:'POST',headers,body:JSON.stringify(payload)});
+ for(let attempt=0;!response.ok&&attempt<3;attempt++){
+  const detail=await response.text();
+  const missing=['best','combo'].find(field=>new RegExp(field,'i').test(detail)&&field in payload);
+  if(!missing)throw new Error(detail||'HTTP '+response.status);
+  delete payload[missing];
+  response=await fetch(SUPABASE_URL+'/rest/v1/leaderboard',{method:'POST',headers,body:JSON.stringify(payload)});
+ }
+ if(!response.ok)throw new Error('HTTP '+response.status);
+ const ranking=await fetch(SUPABASE_URL+'/rest/v1/leaderboard?select=nickname,score,created_at&order=score.desc,created_at.asc&limit=10',{headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY}});
+ if(!ranking.ok)throw new Error('Ranking HTTP '+ranking.status);
+ return ranking.json();
+}
+
 function finish(){const rows=[['🍓','Pontos da partida',tot,tot],['💥','Frutas quebradas',ST.br,ST.br*2],['⚡','Especiais usados',ST.sp,ST.sp*150],['🔥','Maior grupo',ST.big,ST.big*20]];let total=0,i=0;
 showCard(`<h2>Fim de jogo!</h2><p>Hora da contagem…</p>${rows.map((r,j)=>`<div class="row" id="r${j}"><span>${r[0]} ${r[1]}: ${r[2]}</span><span>+0</span></div>`).join('')}<div class="tot" id="tt2">0</div><div id="fin" style="display:none"><p id="rec"></p><input id="nm" maxlength="12" autocomplete="off"><div class="err" id="er"></div><button id="ok">Cravar no pódio!</button></div>`);
 $('nm').value=pname;
 const step=()=>{if(i>=rows.length){done();return}const el=$('r'+i),r=rows[i],t1=performance.now();el.classList.add('in');
 const tick=()=>{const p=Math.min(1,(performance.now()-t1)/600),v=Math.round(r[3]*p);el.lastChild.textContent='+'+v;$('tt2').textContent=total+v;if(p<1)requestAnimationFrame(tick);else{total+=r[3];$('tt2').animate([{transform:'scale(1.3)'},{transform:'scale(1)'}],250);i++;setTimeout(step,250)}};setTimeout(tick,200)};
 const done=()=>{const bd=ls('frutinhas-rank')||[];$('rec').textContent=bd.length&&total<=bd[0].s?'Recorde: '+bd[0].s:'Novo recorde! 🎉';$('fin').style.display='block';
-$('ok').onclick=()=>{if(!saveName($('nm').value))return;const me={n:pname,s:total,t:Date.now()};bd.push(me);bd.sort((a,b)=>b.s-a.s);const top=bd.slice(0,10);ls('frutinhas-rank',top);
-$('fin').innerHTML=`<div class="lb">${top.map((b,j)=>`<div style="${b.t===me.t?'color:#1cb0f6':''}"><span>${j+1}. ${esc(b.n)}</span><span>${b.s}</span></div>`).join('')}</div><button id="cl" style="margin-top:14px">Jogar de novo</button>`;$('cl').onclick=()=>{hideCard();start('rank')}}};
+$('ok').onclick=async()=>{if(!saveName($('nm').value))return;const button=$('ok');button.disabled=true;button.textContent='ENVIANDO...';$('er').textContent='Salvando no ranking global...';
+try{const top=await sendGlobalScore(pname,total);$('fin').innerHTML=`<p>Ranking global</p><div class="lb">${top.map((b,j)=>`<div><span>${j+1}. ${esc(b.nickname||'PLAYER')}</span><span>${Number(b.score||0).toLocaleString('pt-BR')}</span></div>`).join('')}</div><button id="cl" style="margin-top:14px">Jogar de novo</button>`;$('cl').onclick=()=>{hideCard();start('rank')}}
+catch(err){console.error('Falha no ranking global:',err);$('er').textContent='Não foi possível salvar no ranking. Tente novamente.';button.disabled=false;button.textContent='Tentar novamente'}}
+};
 step()}
 size();init();if(pname)start('rank');else{start('inf');askName()}addEventListener('resize',size);requestAnimationFrame(loop);
 </script></body></html>
