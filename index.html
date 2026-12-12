@@ -472,13 +472,14 @@ function initSfxAudio(){if(sfxContext)return sfxContext;const AC=window.AudioCon
 function unlockSfx(){const ctx=initSfxAudio();if(ctx&&ctx.state==='suspended')ctx.resume().catch(err=>console.warn('Não foi possível ativar os efeitos sonoros:',err))}
 function loadSfx(key){if(sfxBuffers[key]||sfxLoading[key])return sfxLoading[key];const ctx=initSfxAudio();if(!ctx||!SFX_FILES[key])return Promise.resolve();sfxLoading[key]=fetch(SFX_FILES[key].startsWith('./')?SFX_FILES[key]:SFX_BASE+SFX_FILES[key]).then(response=>{if(!response.ok)throw new Error('HTTP '+response.status+' ao carregar '+SFX_FILES[key]);return response.arrayBuffer()}).then(data=>ctx.decodeAudioData(data)).then(buffer=>{sfxBuffers[key]=buffer;delete sfxLoading[key];return buffer}).catch(err=>{delete sfxLoading[key];console.warn('Falha ao preparar efeito sonoro '+key+':',err);return null});return sfxLoading[key]}
 function preloadSfx(){initSfxAudio();Object.keys(SFX_FILES).forEach(loadSfx)}
-function playSfxBuffer(key,volume){const ctx=sfxContext,buffer=sfxBuffers[key];if(!ctx||!buffer||!sfxEnabled)return;if(ctx.state==='suspended')ctx.resume().catch(()=>{});const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=buffer;gain.gain.value=Math.max(0,Math.min(1,volume));source.connect(gain);gain.connect(sfxMaster);source.start(ctx.currentTime)}
-function playSfx(key,volume=.72){if(!sfxEnabled||!SFX_FILES[key])return;if(!sfxBuffers[key]){loadSfx(key);return}playSfxBuffer(key,volume)}
+function playSfxBuffer(key,volume){if(window.__fbLoading)return;const ctx=sfxContext,buffer=sfxBuffers[key];if(!ctx||!buffer||!sfxEnabled)return;if(ctx.state==='suspended')ctx.resume().catch(()=>{});const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=buffer;gain.gain.value=Math.max(0,Math.min(1,volume));source.connect(gain);gain.connect(sfxMaster);source.start(ctx.currentTime)}
+function playSfx(key,volume=.72){if(window.__fbLoading||!sfxEnabled||!SFX_FILES[key])return;if(!sfxBuffers[key]){loadSfx(key);return}playSfxBuffer(key,volume)}
 function playMergeSound(groupSize,isSpecial){
  const tier=Math.max(1,Math.min(5,Math.floor((Math.max(3,groupSize)-3)/1)+1));
  playSfx((isSpecial?'special':'merge')+tier,isSpecial ? .88 : .78);
 }
 function playBubbleCombo(groupSize,comboLevel){
+ if(window.__fbLoading)return;
  const ctx=sfxContext,buffer=sfxBuffers.bubble;if(!ctx||!buffer||!sfxEnabled)return;
  if(ctx.state==='suspended')ctx.resume().catch(()=>{});
  const tier=Math.max(0,Math.min(7,(comboLevel||0)-1));
@@ -496,6 +497,7 @@ function playBubbleCombo(groupSize,comboLevel){
  }
 }
 function playRaceStinger(kind){
+ if(window.__fbLoading)return;
  const ctx=sfxContext;if(!ctx||!sfxEnabled)return;
  if(ctx.state==='suspended')ctx.resume().catch(()=>{});
  const notes=kind==='passed'?[523.25,659.25,783.99,1046.5,1318.51]:[659.25,554.37,440,369.99,293.66];
@@ -509,7 +511,7 @@ function playRaceStinger(kind){
  });
 }
 let lastClockTick=0;
-function playClockTick(){playSfx('timer',.32)}
+function playClockTick(){if(!window.__fbLoading)playSfx('timer',.32)}
 function updateSfxButton(){const b=document.getElementById('sfxToggle');if(!b)return;b.classList.toggle('off',!sfxEnabled);b.textContent=sfxEnabled?'♪':'♩';b.title=sfxEnabled?'Efeitos sonoros ligados':'Efeitos sonoros desligados';b.setAttribute('aria-label',sfxEnabled?'Desativar efeitos sonoros':'Ativar efeitos sonoros')}
 function toggleSfx(){sfxEnabled=!sfxEnabled;try{localStorage.setItem('break-fruit-sfx',sfxEnabled?'on':'off')}catch(e){}updateSfxButton();if(sfxEnabled){unlockSfx();preloadSfx()}}
 document.getElementById('sfxToggle')?.addEventListener('click',toggleSfx);updateSfxButton();
@@ -626,7 +628,7 @@ tm.push(setTimeout(()=>{const e='cubic-bezier(.3,1.4,.5,1)';
 rn.animate([{transform:Tf(0,-24)},{transform:Tf(0,rest.r)}],{duration:800,easing:e,fill:'forwards'});
 pn.animate([{transform:Tf(0,24)},{transform:Tf(0,rest.p)}],{duration:800,easing:e,fill:'forwards'});
 vs.animate([{transform:Tf(0,0,1)},{transform:Tf(0,0,.8)}],{duration:600,fill:'forwards'})},1900));
-tm.push(setTimeout(end,5000))}
+tm.push(setTimeout(end,6500))}
 function outcomeFx(el,won,tied){if(!el)return;playSfx(won?'win':tied?'combo':'loss',.84);if(won)el.classList.add('fx-win');else if(!tied)el.classList.add('fx-loss');const n=won?40:tied?0:26;
 for(let i=0;i<n;i++){const s=document.createElement('span');s.className=won?'cf':'rd';s.style.left=R()*100+'%';s.style.animationDuration=(won?1.6+R()*1.8:.7+R()*.6)+'s';s.style.animationDelay=R()*(won?1.2:1)+'s';if(won){s.style.background=['#ffc800','#58cc02','#1cb0f6','#ff4b4b','#ce82ff'][i%5];s.style.rotate=R()*360+'deg'}el.appendChild(s)}
 if(!tied){const em=document.createElement('div');em.className='fx-emoji'+(won?'':' sad');em.textContent=won?'🏆':'💔';el.insertBefore(em,el.firstChild)}
@@ -902,5 +904,5 @@ const step=()=>{if(tok!==finTok)return;if(i>=rows.length){setTimeout(done,550);r
 const tick=()=>{if(tok!==finTok)return;const p=Math.min(1,(performance.now()-t1)/600),v=Math.round(r[3]*p);el.lastChild.textContent='+'+fmtPts(v);$('tt2').textContent=fmtPts(total+v);if(p<1)requestAnimationFrame(tick);else{total+=r[3];$('tt2').animate([{transform:'scale(1.3)'},{transform:'scale(1)'}],250);i++;setTimeout(step,250)}};setTimeout(tick,200)};
 step()}
 
-size();init();if(pname)beginRankChallenge();else{start('inf');askName()}addEventListener('resize',size,{passive:true});new ResizeObserver(size).observe($('bw'));requestAnimationFrame(loop);
+size();init();if(pname){if(window.__fbLoading)window.addEventListener('fruitbreak:loading-finished',beginRankChallenge,{once:true});else beginRankChallenge()}else{start('inf');askName()}addEventListener('resize',size,{passive:true});new ResizeObserver(size).observe($('bw'));requestAnimationFrame(loop);
 </script></body></html>
