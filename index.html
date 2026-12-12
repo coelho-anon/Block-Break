@@ -574,7 +574,7 @@ async function prepareRaceOpponent(){
    let pool=eligible.filter(([key,row])=>!usedRivals.has(key)&&row.nickname!==lastRival);
    if(!pool.length){pool=eligible.filter(([key,row])=>row.nickname!==lastRival);usedRivals.clear()}
    if(!pool.length){pool=eligible;usedRivals.clear()}
-   pool.sort((a,b)=>Math.abs(strength(a[1])-lastChallengeScore)-Math.abs(strength(b[1])-lastChallengeScore));
+   const targetScore=lastChallengeScore||racePersonalBest;pool.sort((a,b)=>Math.abs(strength(a[1])-targetScore)-Math.abs(strength(b[1])-targetScore));
    const chosen=pool[0];if(chosen){raceOpponent=chosen[1];usedRivals.add(chosen[0]);lastRival=chosen[1].nickname||chosen[0]}
   }
   if(!raceOpponent)return;
