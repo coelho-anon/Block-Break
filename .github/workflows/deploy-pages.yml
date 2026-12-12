@@ -3,7 +3,7 @@ name: Deploy Block Break to GitHub Pages
 
 on:
   push:
-    branches: [main]
+    branches: [musicas]
   workflow_dispatch:
 
 permissions:
