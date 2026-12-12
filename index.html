@@ -423,13 +423,17 @@ updateMusicButton();
 
 /* Efeitos sonoros independentes da música, carregados sob demanda. */
 const SFX_FILES={break1:'quebrar_1.wav',break2:'quebrar_2.wav',break3:'quebrar_3.wav',break4:'quebrar_4.wav',break5:'quebrar_5.wav',block:'bloco_cai.wav',click:'clique_botao.wav',combo:'combo_tique.wav',count:'contagem_bip.wav',points:'contagem_pontos.wav',go:'contagem_vai.wav',loss:'derrota_jingle.wav',impact:'embate_impacto.wav',charge:'energia_carga.wav',full:'energia_completa.wav',rain:'especial_arcoiris.wav',bomb:'especial_bomba.wav',created:'especial_criado.wav',line:'especial_linha_coluna.wav',fury:'modo_quente.wav',record:'novo_recorde.wav',passed:'passou_rival.wav',rival:'rival_passou.wav',timerEnd:'timer_fim_gongo.wav',timer:'timer_tique.wav',invalid:'toque_invalido.wav',win:'vitoria_jingle.wav',whoosh:'whoosh.wav'};
-const SFX_AUDIO={};Object.entries(SFX_FILES).forEach(([key,file])=>{const a=new Audio('./pacote-sons-boliviano-v2/sfx/'+file);a.preload='none';SFX_AUDIO[key]=a});
 let sfxEnabled=true;try{sfxEnabled=localStorage.getItem('break-fruit-sfx')!=='off'}catch(e){}
+let sfxContext=null;const sfxBuffers={},sfxLoading={};
+function initSfxAudio(){if(sfxContext)return sfxContext;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;sfxContext=new AC();return sfxContext}
+function unlockSfx(){const ctx=initSfxAudio();if(ctx&&ctx.state==='suspended')ctx.resume().catch(err=>console.warn('Não foi possível ativar os efeitos sonoros:',err))}
+function playSfxBuffer(key,volume){const ctx=sfxContext,buffer=sfxBuffers[key];if(!ctx||!buffer||!sfxEnabled)return;if(ctx.state==='suspended')ctx.resume().catch(()=>{});const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=buffer;gain.gain.value=Math.max(0,Math.min(1,volume));source.connect(gain);gain.connect(ctx.destination);source.start(0)}
+function playSfx(key,volume=.72){if(!sfxEnabled||!SFX_FILES[key])return;const ctx=initSfxAudio();if(!ctx)return;if(sfxBuffers[key]){playSfxBuffer(key,volume);return}if(sfxLoading[key])return;sfxLoading[key]=true;fetch('./pacote-sons-boliviano-v2/sfx/'+SFX_FILES[key]).then(response=>{if(!response.ok)throw new Error('HTTP '+response.status+' ao carregar '+SFX_FILES[key]);return response.arrayBuffer()}).then(data=>ctx.decodeAudioData(data)).then(buffer=>{sfxBuffers[key]=buffer;delete sfxLoading[key];playSfxBuffer(key,volume)}).catch(err=>{delete sfxLoading[key];console.warn('Falha ao carregar efeito sonoro '+key+':',err)})}
 function updateSfxButton(){const b=document.getElementById('sfxToggle');if(!b)return;b.classList.toggle('off',!sfxEnabled);b.textContent=sfxEnabled?'♪':'♩';b.title=sfxEnabled?'Efeitos sonoros ligados':'Efeitos sonoros desligados';b.setAttribute('aria-label',sfxEnabled?'Desativar efeitos sonoros':'Ativar efeitos sonoros')}
-function playSfx(key,volume=.72){if(!sfxEnabled)return;const base=SFX_AUDIO[key];if(!base)return;try{const a=base.cloneNode();a.volume=Math.max(0,Math.min(1,volume));a.play().catch(()=>{})}catch(e){}}
-function toggleSfx(){sfxEnabled=!sfxEnabled;try{localStorage.setItem('break-fruit-sfx',sfxEnabled?'on':'off')}catch(e){}updateSfxButton()}
+function toggleSfx(){sfxEnabled=!sfxEnabled;try{localStorage.setItem('break-fruit-sfx',sfxEnabled?'on':'off')}catch(e){}updateSfxButton();if(sfxEnabled)unlockSfx()}
 document.getElementById('sfxToggle')?.addEventListener('click',toggleSfx);updateSfxButton();
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.id!=='musicToggle'&&b.id!=='sfxToggle')playSfx('click',.32)},true);
+document.addEventListener('pointerdown',unlockSfx,{capture:true,passive:true});document.addEventListener('keydown',unlockSfx,{capture:true});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.id!=='musicToggle'&&b.id!=='sfxToggle')playSfx('click',.48)},true);
 
 // Exibir o botão em qualquer dispositivo ainda não instalado; o navegador define o fluxo.
 window.breakFruitInstallAvailable=!window.matchMedia('(display-mode: standalone)').matches;
