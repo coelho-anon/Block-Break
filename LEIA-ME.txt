@@ -1,0 +1,24 @@
+PACOTE BOLIVIANO v2 - Block Break / Frutinhas
+WAV estéreo, 44,1 kHz, 16 bits. Síntese de instrumentos andinos com reverb de sala (não são gravações reais).
+Tudo em Lá menor (a pentatônica Lá-Dó-Ré-Mi-Sol) e na mesma grade de 128 BPM, para as faixas combinarem entre si.
+
+MÚSICAS (onde usar)
+ 01_huayno_partida_30s_loop.wav     Huayño (2/4, 128 BPM, 32 compassos = 30,000s EXATOS). Partida ranqueada inteira = 1 volta.
+                                    Também serve em loop no modo infinito. Camadas entram a cada 7,5s (quena, charango, bombo,
+                                    chajchas, depois zampoña em oitavas alternadas).
+ 02_saya_reta_final_7.5s_loop.wav   Saya/caporales (4/4, 128 BPM, 4 compassos = 7,500s). Loop para os últimos 8s e o modo quente.
+                                    Troque a faixa no início de um compasso (a cada 1,875s) que o ritmo continua encaixado.
+ 03_tinku_embate_5s.wav             Tinku (5,000s, NÃO é loop): chamado de pututu e roll de bombo, IMPACTO em 1,15s (a colisão dos
+                                    nomes), depois groove de tinku até 5s.
+ 04_tonada_resultado_30s_loop.wav   Tonada calma (4/4, 64 BPM, 30,000s) para a tela de resultado/ranking/registro. Loop.
+
+JINGLES (em sfx/)
+ vitoria_jingle.wav   Fanfarra de morenada (metais, bombo, pratos, matraca) em Dó maior, 4,6s.
+ derrota_jingle.wav   Harawi/yaraví: quena lenta descendo, charango e zampoña grave, 4,6s.
+
+EFEITOS (mesmos nomes dos pacotes anteriores)
+ quebrar_1..5 (charango + zampoña, sobe com o grupo; o 5 ganha rasgueo), toque_invalido, bloco_cai (zapateo)
+ especial_criado, especial_linha_coluna (corrida de zampoña), especial_bomba (bombo + cohete),
+ especial_arcoiris (trêmolo de charango + escala; lembra a wiphala), energia_carga, energia_completa
+ contagem_bip, contagem_vai (pututu + bombo), timer_tique, timer_fim_gongo, whoosh, embate_impacto
+ novo_recorde, passou_rival, rival_passou, contagem_pontos, combo_tique, modo_quente, clique_botao
