@@ -1,5 +1,6 @@
 name: Deploy Block Break to GitHub Pages
 # Pages are built from the optimized source files at the repository root.
+# The musical branch is the published playable version.
 
 on:
   push:
