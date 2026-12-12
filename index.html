@@ -394,39 +394,38 @@ function initMusicAudio(){
 }
 function updateMusicButton(){const b=document.getElementById('musicToggle');if(!b)return;b.classList.toggle('off',!musicEnabled);b.textContent=musicEnabled?'♫':'♪';b.title=musicEnabled?'Música ligada':'Música desligada';b.setAttribute('aria-label',musicEnabled?'Desativar música':'Ativar música')}
 function fadeMusic(name){
- if(!musicEnabled)return;musicStopping=false;
- const next=MUSIC_TRACKS[name],node=musicNodes[name];if(!next)return;
+ if(!musicEnabled)return;
+ const next=MUSIC_TRACKS[name];if(!next)return;
  if(activeMusic===name&&!next.paused)return;
  initMusicAudio();
- if(!musicContext){next.volume=0;next.play().catch(()=>{});return}
- musicContext.resume().catch(()=>{});
- const token=++musicFadeToken,oldName=activeMusic,old=oldName?musicNodes[oldName]:null,now=musicContext.currentTime,duration=name==='tinku'?.28:1.25;
- activeMusic=name;next.currentTime=0;
- const play=next.play();if(play&&play.catch)play.catch(()=>{if(activeMusic===name)activeMusic=''});
- const incoming=musicNodes[name];
- incoming.gain.gain.cancelScheduledValues(now);incoming.filter.frequency.cancelScheduledValues(now);
- incoming.gain.gain.setValueAtTime(0,now);incoming.filter.frequency.setValueAtTime(650,now);
- incoming.gain.gain.linearRampToValueAtTime(.43,now+duration);
- incoming.filter.frequency.exponentialRampToValueAtTime(22000,now+duration);
- if(old&&oldName!==name){
-  old.gain.gain.cancelScheduledValues(now);old.filter.frequency.cancelScheduledValues(now);
-  old.gain.gain.setValueAtTime(old.gain.gain.value,now);old.filter.frequency.setValueAtTime(old.filter.frequency.value,now);
-  old.filter.frequency.exponentialRampToValueAtTime(650,now+duration*.72);
-  old.gain.gain.linearRampToValueAtTime(0,now+duration);
-  const previous=MUSIC_TRACKS[oldName];setTimeout(()=>{if(token===musicFadeToken){previous.pause();previous.currentTime=0}},Math.ceil(duration*1000)+80);
+ if(musicContext){
+  musicContext.resume().catch(()=>{});
+  const now=musicContext.currentTime;
+  Object.entries(MUSIC_TRACKS).forEach(([track,a])=>{
+   const node=musicNodes[track];
+   node.gain.gain.cancelScheduledValues(now);node.filter.frequency.cancelScheduledValues(now);
+   node.gain.gain.setValueAtTime(track===name?.43:0,now);
+   node.filter.frequency.setValueAtTime(22000,now);
+   if(track!==name){a.pause();a.currentTime=0;}
+  });
+ }else{
+  Object.entries(MUSIC_TRACKS).forEach(([track,a])=>{if(track!==name){a.pause();a.currentTime=0;}});
+  next.volume=.43;
  }
+ musicStopping=false;musicFadeToken++;activeMusic=name;next.currentTime=0;
+ next.play().catch(()=>{if(activeMusic===name)activeMusic=''});
 }
 function stopGameMusic(){
- if(musicStopping||!activeMusic)return;musicStopping=true;const token=++musicFadeToken;
- if(!musicContext){Object.values(MUSIC_TRACKS).forEach(a=>a.pause());activeMusic='';musicStopping=false;return}
- const now=musicContext.currentTime,duration=.65;
- Object.entries(musicNodes).forEach(([name,node])=>{
-  node.gain.gain.cancelScheduledValues(now);node.filter.frequency.cancelScheduledValues(now);
-  node.gain.gain.setValueAtTime(node.gain.gain.value,now);node.filter.frequency.setValueAtTime(node.filter.frequency.value,now);
-  node.filter.frequency.exponentialRampToValueAtTime(650,now+duration*.7);node.gain.gain.linearRampToValueAtTime(0,now+duration);
-  const a=MUSIC_TRACKS[name];setTimeout(()=>{if(token===musicFadeToken){a.pause();a.currentTime=0}},duration*1000+80);
+ musicFadeToken++;musicStopping=false;
+ Object.entries(MUSIC_TRACKS).forEach(([name,a])=>{
+  if(musicContext){
+   const node=musicNodes[name],now=musicContext.currentTime;
+   node.gain.gain.cancelScheduledValues(now);node.gain.gain.setValueAtTime(0,now);
+   node.filter.frequency.cancelScheduledValues(now);node.filter.frequency.setValueAtTime(22000,now);
+  }
+  a.pause();a.currentTime=0;
  });
- setTimeout(()=>{if(token===musicFadeToken){activeMusic='';musicStopping=false}},duration*1000+100);
+ activeMusic='';
 }
 function toggleGameMusic(){musicEnabled=!musicEnabled;try{localStorage.setItem('break-fruit-music',musicEnabled?'on':'off')}catch(e){}updateMusicButton();if(musicEnabled){initMusicAudio();fadeMusic('huayno')}else stopGameMusic()}
 MUSIC_TRACKS.tinku.addEventListener('ended',()=>{if(activeMusic==='tinku'&&musicEnabled)fadeMusic('huayno')});
@@ -434,8 +433,8 @@ document.getElementById('musicToggle')?.addEventListener('click',toggleGameMusic
 updateMusicButton();
 
 /* Efeitos sonoros: buffers preparados antecipadamente e mixagem independente. */
-const SFX_BASE='./pacote-sons-boliviano-v2/sfx/';
-const SFX_FILES={break1:'quebrar_1.wav',break2:'quebrar_2.wav',break3:'quebrar_3.wav',break4:'quebrar_4.wav',break5:'quebrar_5.wav',block:'bloco_cai.wav',click:'clique_botao.wav',combo:'combo_tique.wav',count:'contagem_bip.wav',points:'contagem_pontos.wav',go:'contagem_vai.wav',loss:'derrota_jingle.wav',impact:'embate_impacto.wav',charge:'energia_carga.wav',full:'energia_completa.wav',rain:'especial_arcoiris.wav',bomb:'especial_bomba.wav',created:'especial_criado.wav',line:'especial_linha_coluna.wav',fury:'modo_quente.wav',record:'novo_recorde.wav',passed:'passou_rival.wav',rival:'rival_passou.wav',timerEnd:'timer_fim_gongo.wav',timer:'timer_tique.wav',invalid:'toque_invalido.wav',win:'vitoria_jingle.wav',whoosh:'whoosh.wav'};
+const SFX_BASE='./sounds/';
+const SFX_FILES={break1:'Highlight.wav',break2:'Clicked_In.wav',break3:'Clicked_Out.wav',break4:'Currency.wav',break5:'Success.wav',block:'Lock.wav',click:'Button_Pressed.wav',combo:'Currency.wav',count:'Dialogue_Blip.wav',points:'Currency.wav',go:'Confirm.wav',loss:'Failure.wav',impact:'Warning.wav',charge:'Unlock.wav',full:'Success.wav',rain:'Unlock.wav',bomb:'Purchase.wav',created:'Success.wav',line:'Warning.wav',fury:'Warning.wav',record:'Success.wav',passed:'Highlight.wav',rival:'Failure.wav',timerEnd:'Warning.wav',timer:'Dialogue_Blip.wav',invalid:'Cancel.wav',win:'Success.wav',whoosh:'Menu_Open.wav'};
 let sfxEnabled=true;try{sfxEnabled=localStorage.getItem('break-fruit-sfx')!=='off'}catch(e){}
 let sfxContext=null,sfxMaster=null;const sfxBuffers={},sfxLoading={};
 function initSfxAudio(){if(sfxContext)return sfxContext;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;sfxContext=new AC();sfxMaster=sfxContext.createGain();sfxMaster.gain.value=.22;sfxMaster.connect(sfxContext.destination);return sfxContext}
