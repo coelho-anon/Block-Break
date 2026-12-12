@@ -421,7 +421,7 @@ function initMusicAudio(){
 }
 function updateMusicButton(){const b=document.getElementById('musicToggle');if(!b)return;b.classList.toggle('off',!musicEnabled);b.textContent=musicEnabled?'♫':'♪';b.title=musicEnabled?'Música ligada':'Música desligada';b.setAttribute('aria-label',musicEnabled?'Desativar música':'Ativar música')}
 function fadeMusic(name){
- if(!musicEnabled)return;
+ if(window.__fbLoading||!musicEnabled)return;
  const next=MUSIC_TRACKS[name];if(!next)return;
  if(activeMusic===name&&!next.paused)return;
  initMusicAudio();
@@ -454,7 +454,7 @@ function stopGameMusic(){
  });
  activeMusic='';
 }
-function toggleGameMusic(){musicEnabled=!musicEnabled;try{localStorage.setItem('break-fruit-music',musicEnabled?'on':'off')}catch(e){}updateMusicButton();if(musicEnabled){initMusicAudio();fadeMusic('huayno')}else stopGameMusic()}
+function toggleGameMusic(){if(window.__fbLoading)return;musicEnabled=!musicEnabled;try{localStorage.setItem('break-fruit-music',musicEnabled?'on':'off')}catch(e){}updateMusicButton();if(musicEnabled){initMusicAudio();fadeMusic('huayno')}else stopGameMusic()}
 MUSIC_TRACKS.tinku.addEventListener('ended',()=>{if(activeMusic==='tinku'&&musicEnabled)fadeMusic('huayno')});
 document.getElementById('musicToggle')?.addEventListener('click',toggleGameMusic);
 updateMusicButton();
