@@ -14,7 +14,7 @@
 2. Execute primeiro `supabase/migrations/20261211000000_block_break_leaderboard.sql`, caso ainda não tenha executado.
 3. Execute `supabase/migrations/20261212000000_block_break_competitions.sql`.
 
-A publicação do jogo extrai automaticamente o conteúdo de `Block-Break-desafios-v3.zip` e publica o `index.html` atualizado. A tabela usada continua sendo `public.block_break_leaderboard`, separada de qualquer tabela do 2048.
+A publicação (GitHub Actions) copia os arquivos do repositório diretamente; o `Block-Break-desafios-v3.zip` é só um histórico e não é usado no deploy. A tabela usada continua sendo `public.block_break_leaderboard`, separada de qualquer tabela do 2048.
 
 ## Amigos e desafios diretos
 

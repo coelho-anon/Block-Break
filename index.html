@@ -63,30 +63,13 @@ button:focus-visible{outline:3px solid #ffc800;outline-offset:3px}
 @keyframes mv{to{background-position:22px 0}}
 @media (pointer:coarse){#fire{animation:none}}
 #cbar{height:24px;background:repeating-linear-gradient(90deg,var(--track) 0 calc(20% - 3px),rgba(255,255,255,.95) calc(20% - 3px) 20%)}#cbar #fill{background-image:repeating-linear-gradient(90deg,transparent 0 calc(20% - 3px),rgba(255,255,255,.75) calc(20% - 3px) 20%)}#cbar #fill::after{top:5px;height:5px}#ptxt{font-size:13px}
-#modes{width:100%;display:flex;gap:8px;align-items:stretch;transition:transform .5s cubic-bezier(.5,-.4,.6,1.4),opacity .4s}
 #modes.hide{transform:none;opacity:1;pointer-events:auto}
-#modes button{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:10px;text-align:left;background:transparent;color:var(--tx);border:2px solid var(--track);box-shadow:0 4px 0 var(--track);border-radius:18px;font-size:15px;letter-spacing:.5px;transition:background .2s,border-color .2s}
-#modes button>span:last-child{min-width:0}
-#modes button b{display:block;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#modes button small{display:block;font-size:12px;color:var(--mut);font-weight:800;letter-spacing:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#modes .ic{flex:none;width:42px;height:42px;border-radius:13px;background:var(--a);box-shadow:inset 0 -4px 0 var(--b);display:grid;place-items:center}
-#modes button.on{border-color:#1cb0f6;background:rgba(28,176,246,.12);box-shadow:0 4px 0 #1899d6}
-#modes button.on b{color:#1cb0f6}
 #cd{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;font-size:120px;color:#fff;text-shadow:0 6px 0 #1899d6,0 0 30px rgba(28,176,246,.7);z-index:6}
 .orb{position:fixed;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;pointer-events:none;background:#bfeaff;box-shadow:0 0 10px 4px #1cb0f6;z-index:5;opacity:0}
 
-/* Celulares estreitos / telas baixas */
-@media (max-width:400px){
-  #modes{gap:8px}
-  #modes button{padding:8px 7px;gap:7px;font-size:13px;border-radius:16px}
-  #modes .ic{width:32px;height:32px;border-radius:10px}
-  #modes .ic svg{width:22px;height:22px}
-  #modes button small{font-size:10px}
-}
+/* Telas baixas */
 @media (max-height:700px) and (max-aspect-ratio:11/10){
   #msg{font-size:clamp(14px,4.2vw,21px)}
-  #modes button{padding:7px}
-  #modes .ic{width:34px;height:34px}
 }
 /* Paisagem (celular, tablet e desktop): painel à esquerda, tabuleiro à direita */
 @media (min-aspect-ratio:11/10) and (max-height:700px){
@@ -95,12 +78,7 @@ button:focus-visible{outline:3px solid #ffc800;outline-offset:3px}
   #cbar{display:none!important}
   #msg{grid-column:1;grid-row:4;height:auto;min-height:0;max-height:1.5em;font-size:clamp(12px,2.2vw,19px)}
   #modes{grid-column:1;grid-row:5}
-  #installBreakFruitPersistent{grid-column:1;grid-row:5;max-width:none;min-height:66px}
   #bw{grid-column:2;grid-row:1/6;height:100%;align-self:stretch;justify-self:stretch}
-  #modes button{padding:7px 6px;gap:6px;font-size:13px}
-  #modes .ic{width:32px;height:32px;border-radius:10px}
-  #modes .ic svg{width:22px;height:22px}
-  #modes button small{font-size:10px}
   #score{font-size:clamp(18px,3vw,26px);min-width:48px}
   #ttxt{font-size:14px!important}
 }
@@ -221,8 +199,7 @@ button:focus-visible{outline:3px solid #ffc800;outline-offset:3px}
  #raceHud{width:100%}
  #comboHud{width:100%}
  #msg{grid-column:1;grid-row:4;height:auto;max-height:1.5em;font-size:18px}
- #modes{grid-column:1;grid-row:5;flex-direction:column;gap:10px}
- #modes button{width:100%;padding:12px}
+ #modes{grid-column:1;grid-row:5}
  #bw{grid-column:2;grid-row:1/6;align-self:stretch;justify-self:stretch;display:flex;align-items:center;justify-content:center}
  #board{align-self:center;justify-self:center}
  #score{font-size:30px}
@@ -337,40 +314,76 @@ button:focus-visible{outline:3px solid #ffc800;outline-offset:3px}
 #racePlayerLane.gold .raceFill{background:linear-gradient(90deg,#ffcf33,#fff1a1 48%,#ffb700)!important;box-shadow:0 0 8px #ffd43b,0 0 18px rgba(255,210,45,.95),inset 0 0 7px rgba(255,255,255,.9)!important}
 #racePlayerLane.gold{filter:drop-shadow(0 0 5px rgba(255,210,45,.85))}
 
-/* Instalação do Break Fruit: botão flutuante com borda elétrica */
-#installBreakFruit,#installBreakFruitPersistent{position:relative;left:auto;bottom:auto;transform:none;z-index:4;display:flex;flex:1 1 0;min-width:0;max-width:none;min-height:72px;margin:0;padding:6px 3px 7px;border:0;border-radius:16px;background:linear-gradient(145deg,#17285c,#202d76 55%,#111d4b);color:#fff;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 4px 0 #09143a,0 0 12px rgba(89,117,255,.32);isolation:isolate;overflow:visible;font:900 10px Nunito,sans-serif;letter-spacing:.1px;text-align:center}
-#installBreakFruitPersistent .install-block{display:block;width:39px;height:39px;flex:none;margin:0 auto;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
-#installBreakFruitPersistent .install-label{display:block;width:100%;font-size:9px;line-height:1.05;text-align:center;white-space:normal}
-#installBreakFruitPersistent::before{content:"";position:absolute;inset:-2px;border-radius:18px;padding:2px;background:conic-gradient(from var(--electric-angle,0deg),#fff36a,#ff67a8,#b66bff,#43e9ff,#6dff9b,#fff36a);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;z-index:-1;animation:electric-spin 1.8s linear infinite;filter:drop-shadow(0 0 5px #b66bff) drop-shadow(0 0 9px #43e9ff)}
-#installBreakFruitPersistent:active{transform:scale(.96);box-shadow:0 2px 0 #09143a}
-#installBreakFruit.show,#installBreakFruitPersistent.show{display:flex;animation:install-pop .45s cubic-bezier(.2,1.5,.4,1) both}
-#installBreakFruit::before,#installBreakFruitPersistent::before{content:"";position:absolute;inset:-3px;border-radius:22px;padding:3px;background:conic-gradient(from var(--electric-angle,0deg),#6ffcff,#fff,#338bff,#c7fbff,#4b7dff,#fff,#6ffcff);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;z-index:-1;animation:electric-spin 1.8s linear infinite;filter:drop-shadow(0 0 5px #4bdcff) drop-shadow(0 0 12px #168cff)}
-#installBreakFruit::after,#installBreakFruitPersistent::after{content:"";position:absolute;inset:-7px;border-radius:25px;border:1px solid rgba(105,231,255,.55);box-shadow:0 0 10px #37cfff,0 0 22px rgba(44,139,255,.65);opacity:.8;pointer-events:none;animation:electric-pulse .9s ease-in-out infinite alternate}
-#installBreakFruit .install-block,#installBreakFruitPersistent .install-block{width:38px;height:38px;flex:none;filter:drop-shadow(0 3px 2px rgba(0,0,0,.3))}
-#installBreakFruit span,#installBreakFruitPersistent span{position:relative;z-index:1;text-shadow:0 1px 3px rgba(0,0,0,.4)}
-#installBreakFruit:active,#installBreakFruitPersistent:active{transform:scale(.97);box-shadow:0 3px 0 #071b38,0 0 18px #38cfff}
-@keyframes electric-spin{to{--electric-angle:360deg}}
-@property --electric-angle{syntax:'<angle>';initial-value:0deg;inherits:false}
-@keyframes electric-pulse{to{opacity:.28;filter:brightness(1.8);transform:scale(1.025)}}
+/* ===== Botões: Ranqueado · Treinamento · Instalar =====
+   Bloco único (antes eram ~30 regras sobrepostas, e `#modes button` vencia o estilo do botão de instalar).
+   Layout: 2 modos lado a lado + faixa de instalar embaixo. A largura do próprio #modes decide
+   se o modo fica horizontal (ícone ao lado do texto) ou vertical (ícone em cima) — sem cortar o texto. */
+#modes{position:relative;z-index:3;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:10px 8px;align-items:stretch;container-type:inline-size;transition:transform .5s cubic-bezier(.5,-.4,.6,1.4),opacity .4s}
+#modes button[data-m]{display:flex;align-items:center;gap:8px;min-width:0;min-height:62px;padding:8px;background:transparent;color:var(--tx);border:2px solid var(--track);border-radius:18px;box-shadow:0 4px 0 var(--track);font:inherit;font-size:13px;font-size:clamp(11.5px,3.5cqw,15px);letter-spacing:.2px;text-align:left;cursor:pointer;touch-action:manipulation;transition:transform .1s,box-shadow .1s,background .2s,border-color .2s}
+#modes button[data-m]>span:last-child{flex:1;min-width:0}
+#modes button[data-m] b{display:block;text-transform:uppercase;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#modes button[data-m] small{display:block;margin-top:1px;font-size:.8em;font-weight:800;letter-spacing:0;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#modes .ic{flex:none;width:34px;width:clamp(30px,8.5cqw,40px);aspect-ratio:1;border-radius:30%;background:var(--a);box-shadow:inset 0 -4px 0 var(--b);display:grid;place-items:center}
+#modes .ic svg{width:62%;height:62%}
+#modes button[data-m]:active{transform:translateY(3px);box-shadow:0 1px 0 var(--track)}
+#modes button[data-m].on{border-color:#1cb0f6;background:rgba(28,176,246,.12);box-shadow:0 4px 0 #1899d6}
+#modes button[data-m].on:active{box-shadow:0 1px 0 #1899d6}
+#modes button[data-m].on b{color:#1cb0f6}
+@media (hover:hover){#modes button[data-m]:hover{border-color:#1cb0f6}}
+#modes button:focus-visible,#installBreakFruit:focus-visible{outline:3px solid #1cb0f6;outline-offset:3px}
+/* Telas muito estreitas: ícone em cima, texto embaixo (nada de "RAN…") */
+@media (max-width:899px){
+  @container (max-width:320px){
+    #modes button[data-m]{flex-direction:column;justify-content:center;gap:5px;padding:8px 4px;font-size:12px;text-align:center}
+    #modes button[data-m]>span:last-child{flex:none;width:100%}
+  }
+}
+/* Telas baixas (paisagem de celular etc.): botões mais compactos */
+@media (max-height:700px){
+  #modes{gap:8px}
+  #modes button[data-m]{min-height:54px}
+  #modes #installBreakFruitPersistent{min-height:40px;padding:4px 12px}
+  #modes #installBreakFruitPersistent .install-logo{height:22px}
+  #modes #installBreakFruitPersistent .install-action{padding:5px 10px}
+}
+/* Desktop: painel esquerdo com os botões empilhados */
+@media (min-width:900px){
+  #modes{grid-template-columns:1fr;gap:10px}
+  #modes button[data-m]{min-height:64px;padding:12px;font-size:15px}
+}
+
+/* Instalar: faixa azul-marinho com a logo horizontal. Fixo (#installBreakFruit) ou no menu (#installBreakFruitPersistent). */
+#installBreakFruitPersistent,#installBreakFruit{position:relative;display:flex;align-items:center;justify-content:center;gap:12px;min-width:0;min-height:46px;margin:0;padding:6px 14px;border:1px solid rgba(120,160,255,.45);border-radius:15px;background:linear-gradient(150deg,#17285c,#202d76 55%,#111d4b);color:#fff;box-shadow:0 4px 0 #09143a,0 0 14px rgba(70,120,255,.25);overflow:hidden;isolation:isolate;cursor:pointer;touch-action:manipulation;font:900 11px Nunito,sans-serif;transition:transform .1s,box-shadow .1s}
+#installBreakFruitPersistent{grid-column:1/-1}
+#installBreakFruitPersistent .install-logo,#installBreakFruit .install-logo{display:block;height:26px;width:auto;max-width:60%;min-width:0;object-fit:contain;flex:0 1 auto}
+#installBreakFruitPersistent .install-action,#installBreakFruit .install-action{display:inline-flex;align-items:center;gap:6px;flex:none;padding:6px 11px;border-radius:999px;background:linear-gradient(180deg,#43d6ff,#1c9bf0);color:#06223f;font:900 11px Nunito,sans-serif;letter-spacing:1px;text-shadow:none;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
+#installBreakFruitPersistent .install-action svg,#installBreakFruit .install-action svg{width:14px;height:14px;flex:none}
+#installBreakFruitPersistent:active,#installBreakFruit:active{transform:translateY(3px);box-shadow:0 1px 0 #09143a}
+@media (hover:hover){#installBreakFruitPersistent:hover,#installBreakFruit:hover{border-color:rgba(160,195,255,.8)}}
+/* Versão que aparece sobre o resultado da partida */
+#installBreakFruit{position:fixed;left:0;right:0;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(340px,calc(100vw - 28px));min-height:52px;margin:0 auto;z-index:15}
+#installBreakFruit.show{animation:install-pop .35s cubic-bezier(.2,1.5,.4,1) both}
 @keyframes install-pop{from{opacity:0;translate:0 18px}to{opacity:1;translate:0 0}}
-@media(prefers-reduced-motion:reduce){#installBreakFruit::before,#installBreakFruit::after,#installBreakFruitPersistent::before,#installBreakFruitPersistent::after{animation:none}}
-/* Botões de instalação com a identidade visual horizontal do Break Fruit */
-#installBreakFruitPersistent{position:relative;flex:1.3 1 0;min-width:0;min-height:68px;padding:5px 4px;gap:1px;flex-direction:column;align-items:center;justify-content:center;background:#07142f;color:#fff;border:1px solid #168dc8;border-radius:15px;box-shadow:0 4px 0 #041025,0 0 10px rgba(28,176,246,.28);overflow:hidden}
-#installBreakFruitPersistent .install-logo{display:block;width:100%;height:auto;max-height:45px;object-fit:contain}
-#installBreakFruit{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:15;width:min(260px,78vw);min-width:0;max-width:260px;min-height:88px;margin:0;padding:6px 12px;gap:1px;flex-direction:column;align-items:center;justify-content:center;background:#07142f;color:#fff;border:1px solid #168dc8;border-radius:17px;box-shadow:0 5px 0 #041025,0 0 18px rgba(28,176,246,.35);overflow:hidden}
-#installBreakFruit .install-logo{display:block;width:100%;height:auto;max-height:62px;object-fit:contain}
-#installBreakFruit .install-action,#installBreakFruitPersistent .install-action{display:block;position:relative;z-index:1;color:#fff;font:900 10px Nunito,sans-serif;letter-spacing:1.4px;line-height:1.1;text-shadow:0 1px 3px rgba(0,0,0,.5)}
-#installBreakFruit::before,#installBreakFruit::after,#installBreakFruitPersistent::before,#installBreakFruitPersistent::after{display:none}
-#installBreakFruit.show{display:flex;animation:install-pop .35s cubic-bezier(.2,1.5,.4,1) both}
-#installBreakFruit:active{transform:translateX(-50%) scale(.97)}
-#installBreakFruitPersistent.show{display:flex;animation:none}
+/* Brilho que passa de vez em quando (some com "reduzir movimento") */
+@keyframes install-sheen{0%,62%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+@media (prefers-reduced-motion:no-preference){
+  #installBreakFruitPersistent::after,#installBreakFruit::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(100deg,transparent 38%,rgba(255,255,255,.2) 50%,transparent 62%);animation:install-sheen 4.5s ease-in-out infinite}
+}
+/* Aviso "como instalar" (substitui o alert do navegador) */
+#installHelp{position:fixed;inset:0;z-index:30;display:grid;align-items:end;justify-items:center;padding:16px 16px max(16px,env(safe-area-inset-bottom));background:rgba(19,31,36,.55)}
+#installHelp .ih-card{width:min(420px,100%);padding:18px;border-radius:22px;background:var(--bg);color:var(--tx);border:2px solid var(--track);box-shadow:0 6px 0 var(--track);text-align:center}
+#installHelp h3{margin:0 0 8px;font-size:20px}
+#installHelp p{margin:0 0 14px;font-size:15px;line-height:1.4;font-weight:800;color:var(--mut)}
+#installHelp b{color:var(--tx)}
+#installHelp button{width:100%;padding:12px;border:0;border-radius:14px;background:#1cb0f6;color:#fff;box-shadow:0 4px 0 #1899d6;font:900 15px Nunito,sans-serif;letter-spacing:.5px;cursor:pointer}
+#installHelp button:active{transform:translateY(3px);box-shadow:0 1px 0 #1899d6}
 body.install-prompt-open .ov{padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))}
-@media(max-width:400px){#installBreakFruitPersistent{min-height:62px;padding:4px 2px}#installBreakFruitPersistent .install-logo{max-height:39px}#installBreakFruitPersistent .install-action{font-size:9px}}
 
 </style><style>
 
 
-#fb-frame{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:99999;background:#0c161e;opacity:1;transition:opacity .45s ease-in;}
+#fb-loader{position:fixed;inset:0;z-index:99999;background:#0c161e;transition:opacity .45s ease-in}
+#fb-loader canvas{display:block;width:100%;height:100%}
 
 
 </style>
@@ -378,16 +391,27 @@ body.install-prompt-open .ov{padding-bottom:calc(108px + env(safe-area-inset-bot
 </head><body>
 <div id="bgG" class="bgg"></div><div id="bgR" class="bgg"></div>
 
-<iframe id="fb-frame" title="Tela de carregamento Break Fruit" src="./fruit-break-loading%202.html" allow="autoplay"></iframe>
+<div id="fb-loader" role="status" aria-label="Carregando Break Fruit"><canvas id="fb-c"></canvas></div>
+<script src="./loader.js"></script>
 <script>
-window.__fbLoading=true;(()=>{const f=document.getElementById('fb-frame');let done=false;const end=()=>{if(done)return;done=true;window.__fbLoading=false;window.dispatchEvent(new Event('fruitbreak:loading-finished'));f.style.opacity='0';setTimeout(()=>f.remove(),500)};window.addEventListener('message',e=>{if(e.origin===location.origin&&e.source===f.contentWindow&&e.data&&e.data.type==='fruitbreak-loading-finished')end()});f.addEventListener('load',()=>{setTimeout(end,8000)});setTimeout(end,12000);})();
+/* Abertura: um único ponto de controle.
+   - window.__fbLoading  -> true enquanto a abertura roda (o áudio do jogo fica bloqueado).
+   - window.fbReady      -> Promise que o jogo espera para começar a partida.
+   Se loader.js falhar (offline, 404, erro), o timer de segurança libera o jogo do mesmo jeito. */
+window.__fbLoading=true;
+window.fbReady=new Promise(resolve=>{
+  let done=false;
+  const end=()=>{if(done)return;done=true;window.__fbLoading=false;const l=document.getElementById('fb-loader');if(l)l.remove();window.dispatchEvent(new Event('fruitbreak:loading-finished'));resolve()};
+  if(window.FruitBreakLoader)window.FruitBreakLoader.done.then(end);
+  setTimeout(end,8000);
+});
 </script>
 <div id="app">
 <div id="top"><div id="score">0</div><button type="button" id="musicToggle" aria-label="Desativar música" title="Música ligada">♫</button><button type="button" id="sfxToggle" aria-label="Desativar efeitos sonoros" title="Efeitos sonoros ligados">♪</button><div class="bar" style="height:28px;flex:1"><div id="fire" style="height:100%;width:100%;border-radius:14px;background:#58cc02;transition:width .2s linear"></div><div id="ttxt" style="position:absolute;inset:0;display:grid;place-items:center;font-size:16px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.45)">0:30</div></div></div>
 <div class="bar" id="cbar"><div id="fill"></div><div id="ptxt">0/5</div></div>
 <div id="hudLeft"><div id="raceHud" aria-label="Desafio em tempo real"><div class="raceLane" id="racePlayerLane"><div class="raceFill" id="racePlayer"></div><span class="raceTag" id="racePlayerTag"><i>E</i><b>Eu · #—</b></span></div><div class="raceLane" id="raceRivalLane"><div class="raceFill" id="raceRival"></div><span class="raceTag" id="raceRivalTag"><i>R</i><b>Rival · #—</b></span></div></div><div id="comboHud"><span id="comboLabel">COMBO</span><div id="comboTrack"><div id="comboFill"></div></div></div></div><div id="bw"><div id="board"><div id="sp"></div><canvas id="c"></canvas></div></div>
 <div id="msg">Toque em 3 ou mais frutas iguais juntinhas.</div>
-<div id="modes"><button data-m="rank"><span class="ic" style="--a:#ffc800;--b:#e0a800"><svg viewBox="0 0 24 24" width="26" height="26" fill="#fff"><path d="M6 3h12v2h3v2.5A4.5 4.5 0 0 1 17 12a5.5 5.5 0 0 1-4 3.4V18h3v3H8v-3h3v-2.6A5.5 5.5 0 0 1 7 12a4.5 4.5 0 0 1-4-4.5V5h3zm0 4H5v.5A2.5 2.5 0 0 0 6.2 9.6 7 7 0 0 1 6 8zm12 0v1a7 7 0 0 1-.2 1.6A2.5 2.5 0 0 0 19 7.5V7z"/></svg></span><span><b>Ranqueado</b><small>30 segundos</small></span></button><button data-m="inf"><span class="ic" style="--a:#ce82ff;--b:#a560e8"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M12 12c-2-2.5-3.5-4-5.5-4a4 4 0 0 0 0 8c2 0 3.5-1.5 5.5-4s3.5-4 5.5-4a4 4 0 0 1 0 8c-2 0-3.5-1.5-5.5-4z"/></svg></span><span><b>Treinamento</b><small>sem tempo</small></span></button><button type="button" id="installBreakFruitPersistent" class="show" aria-label="Instalar Break Fruit"><img class="install-logo" src="./install-break-fruit.svg" alt="Break Fruit"><span class="install-action">INSTALAR</span></button></div>
+<div id="modes"><button type="button" data-m="rank"><span class="ic" style="--a:#ffc800;--b:#e0a800"><svg viewBox="0 0 24 24" width="26" height="26" fill="#fff"><path d="M6 3h12v2h3v2.5A4.5 4.5 0 0 1 17 12a5.5 5.5 0 0 1-4 3.4V18h3v3H8v-3h3v-2.6A5.5 5.5 0 0 1 7 12a4.5 4.5 0 0 1-4-4.5V5h3zm0 4H5v.5A2.5 2.5 0 0 0 6.2 9.6 7 7 0 0 1 6 8zm12 0v1a7 7 0 0 1-.2 1.6A2.5 2.5 0 0 0 19 7.5V7z"/></svg></span><span><b>Ranqueado</b><small>30 segundos</small></span></button><button type="button" data-m="inf"><span class="ic" style="--a:#ce82ff;--b:#a560e8"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M12 12c-2-2.5-3.5-4-5.5-4a4 4 0 0 0 0 8c2 0 3.5-1.5 5.5-4s3.5-4 5.5-4a4 4 0 0 1 0 8c-2 0-3.5-1.5-5.5-4z"/></svg></span><span><b>Treinamento</b><small>sem tempo</small></span></button><button type="button" id="installBreakFruitPersistent" class="show" aria-label="Instalar Break Fruit"><img class="install-logo" src="./install-break-fruit.svg" alt="Break Fruit" decoding="async"><span class="install-action"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>INSTALAR</span></button></div>
 
 </div>
 
@@ -523,9 +547,10 @@ preloadSfx();
 window.breakFruitInstallAvailable=!window.matchMedia('(display-mode: standalone)').matches;
 window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredBreakFruitInstall=event;window.breakFruitInstallAvailable=true;document.querySelectorAll('#installBreakFruit,#installBreakFruitPersistent').forEach(b=>b.classList.add('show'))});
 window.addEventListener('appinstalled',()=>{deferredBreakFruitInstall=null;window.breakFruitInstallAvailable=false;document.querySelectorAll('#installBreakFruit,#installBreakFruitPersistent').forEach(b=>b.remove());document.body.classList.remove('install-prompt-open')});
-async function installBreakFruitApp(){if(deferredBreakFruitInstall){deferredBreakFruitInstall.prompt();const choice=await deferredBreakFruitInstall.userChoice;deferredBreakFruitInstall=null;if(choice?.outcome==='accepted'){window.breakFruitInstallAvailable=false;document.querySelectorAll('#installBreakFruit').forEach(b=>b.remove())}return}if(/iPhone|iPad|iPod/i.test(navigator.userAgent)){alert('Para instalar o Break Fruit no iPhone/iPad, toque em Compartilhar e escolha “Adicionar à Tela de Início”.')}else{alert('Para instalar o Break Fruit, abra o menu do navegador (⋮) e escolha “Instalar app” ou “Adicionar à tela inicial”.')}}
+function showInstallHelp(html){document.getElementById('installHelp')?.remove();const d=document.createElement('div');d.id='installHelp';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Como instalar');d.innerHTML='<div class="ih-card"><h3>Instalar Break Fruit</h3><p>'+html+'</p><button type="button">Entendi</button></div>';d.addEventListener('click',e=>{if(e.target===d||e.target.tagName==='BUTTON')d.remove()});document.body.appendChild(d);d.querySelector('button').focus()}
+async function installBreakFruitApp(){if(deferredBreakFruitInstall){deferredBreakFruitInstall.prompt();const choice=await deferredBreakFruitInstall.userChoice;deferredBreakFruitInstall=null;if(choice?.outcome==='accepted'){window.breakFruitInstallAvailable=false;document.querySelectorAll('#installBreakFruit').forEach(b=>b.remove())}return}if(/iPhone|iPad|iPod/i.test(navigator.userAgent)){showInstallHelp('Toque em <b>Compartilhar</b> e escolha <b>Adicionar à Tela de Início</b>.')}else{showInstallHelp('Abra o menu do navegador (<b>⋮</b>) e escolha <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.')}}
 const persistentInstallButton=document.getElementById('installBreakFruitPersistent');if(persistentInstallButton){if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true)persistentInstallButton.remove();else persistentInstallButton.addEventListener('click',installBreakFruitApp)}
-if('serviceWorker' in navigator&&location.protocol!=='file:'){window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js?v=5',{updateViaCache:'none'});await reg.update()}catch(err){console.warn('Service worker indisponível:',err)}})}
+if('serviceWorker' in navigator&&location.protocol!=='file:'){window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});await reg.update()}catch(err){console.warn('Service worker indisponível:',err)}})}
 const C=['#1cb0f6','#58cc02','#ffc800','#ff4b4b','#ce82ff','#ff9600'],
 D=['#1899d6','#58a700','#e0a800','#d92b2b','#a560e8','#e08200'],
 N=['Mirtilos','Maçãs','Limões','Morangos','Uvas','Laranjas'],COLS=5,ROWS=6;
@@ -725,7 +750,7 @@ let pname='';try{pname=localStorage.getItem('frutinhas-name')||'';localStorage.r
 let pending=0,sending=0,finTok=0,finTotal=0,rkFix=null,dnDown=0,cfDown=0;
 const fmt=n=>Number(n||0).toLocaleString('pt-BR'),fmtPts=n=>fmt(Math.round(Number(n||0))),small=()=>matchMedia('(max-height:520px)').matches;
 const XSVG='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-function showCard(h,cls){const cd=$('card');rkFix=null;cd.className='card'+(cls?' '+cls:'');cd.innerHTML=h;const b=document.createElement('button');b.type='button';b.className='xb';b.setAttribute('aria-label','Fechar janela');b.innerHTML=XSVG;b.onclick=requestClose;cd.prepend(b);$('ov').classList.add('show');document.getElementById('installBreakFruit')?.remove();document.body.classList.remove('install-prompt-open');if(h.includes('id="cnt"')&&window.breakFruitInstallAvailable){const ib=document.createElement('button');ib.type='button';ib.id='installBreakFruit';ib.setAttribute('aria-label','Instalar Break Fruit');ib.innerHTML='<img class="install-logo" src="./install-break-fruit.svg" alt="Break Fruit"><span class="install-action">INSTALAR</span>';ib.classList.add('show');ib.addEventListener('click',installBreakFruitApp);document.body.classList.add('install-prompt-open');document.body.appendChild(ib)}cd.animate([{transform:'scale(.7)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:350,easing:'cubic-bezier(.3,1.6,.5,1)'})}
+function showCard(h,cls){const cd=$('card');rkFix=null;cd.className='card'+(cls?' '+cls:'');cd.innerHTML=h;const b=document.createElement('button');b.type='button';b.className='xb';b.setAttribute('aria-label','Fechar janela');b.innerHTML=XSVG;b.onclick=requestClose;cd.prepend(b);$('ov').classList.add('show');document.getElementById('installBreakFruit')?.remove();document.body.classList.remove('install-prompt-open');if(h.includes('id="cnt"')&&window.breakFruitInstallAvailable){const ib=document.createElement('button');ib.type='button';ib.id='installBreakFruit';ib.setAttribute('aria-label','Instalar Break Fruit');ib.innerHTML='<img class="install-logo" src="./install-break-fruit.svg" alt="Break Fruit" decoding="async"><span class="install-action"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>INSTALAR</span>';ib.classList.add('show');ib.addEventListener('click',installBreakFruitApp);document.body.classList.add('install-prompt-open');document.body.appendChild(ib)}cd.animate([{transform:'scale(.7)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:350,easing:'cubic-bezier(.3,1.6,.5,1)'})}
 function hideConfirm(){$('cf').classList.remove('show')}
 function hideCard(){hideConfirm();$('ov').classList.remove('show');document.getElementById('installBreakFruit')?.remove();document.body.classList.remove('install-prompt-open');rkFix=null;
 if(mode==='rank'){over=0;beginRankChallenge()}
@@ -767,9 +792,10 @@ async function postScore(nickname,score){
  if(!rows||!rows.length)throw new Error('O Supabase não confirmou a gravação. Confira as permissões de INSERT/UPDATE da tabela.');
  return Number(rows[0].score);
 }
-async function fetchTop(force=false,period='global'){if(!force&&rankCache[period]&&Date.now()-(rankCacheAt[period]||0)<RANK_CACHE_MS)return rankCache[period];let url=SB_EP+'?select=id,nickname,score,created_at,player_id,match_id,score_events,duration_seconds&order=score.desc,created_at.asc&limit='+RANK_LIMIT;if(period!=='global'){const days=period==='daily'?1:7,from=new Date(Date.now()-days*86400000).toISOString();url+='&created_at=gte.'+encodeURIComponent(from)}const r=await fetch(url,{headers:SB_H});if(!r.ok)throw new Error('Ranking HTTP '+r.status);const humans=await r.json();rankCache[period]=humans.sort((a,b)=>(Number(b.score)||0)-(Number(a.score)||0)||String(a.nickname).localeCompare(String(b.nickname))).slice(0,RANK_LIMIT);rankCacheAt[period]=Date.now();return rankCache[period]}
-async function fetchOpponents(){const url=SB_EP+'?select=id,nickname,score,created_at,player_id,match_id,score_events,duration_seconds&player_id=neq.'+encodeURIComponent(playerId)+'&order=score.desc,created_at.asc&limit=1000';const r=await fetch(url,{headers:SB_H});if(!r.ok)throw new Error('Oponentes HTTP '+r.status);return await r.json()}
-async function fetchPersonalBest(){const url=SB_EP+'?select=score&player_id=eq.'+encodeURIComponent(playerId)+'&order=score.desc&limit=1';const r=await fetch(url,{headers:SB_H});if(!r.ok)throw new Error('Recorde pessoal HTTP '+r.status);const rows=await r.json();return rows.length?Number(rows[0].score)||0:0}
+function tfetch(url,opts={},ms=10000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);return fetch(url,{...opts,signal:c.signal}).finally(()=>clearTimeout(t))}
+async function fetchTop(force=false,period='global'){if(!force&&rankCache[period]&&Date.now()-(rankCacheAt[period]||0)<RANK_CACHE_MS)return rankCache[period];let url=SB_EP+'?select=id,nickname,score,created_at,player_id,match_id,score_events,duration_seconds&order=score.desc,created_at.asc&limit='+RANK_LIMIT;if(period!=='global'){const days=period==='daily'?1:7,from=new Date(Date.now()-days*86400000).toISOString();url+='&created_at=gte.'+encodeURIComponent(from)}const r=await tfetch(url,{headers:SB_H});if(!r.ok)throw new Error('Ranking HTTP '+r.status);const humans=await r.json();rankCache[period]=humans.sort((a,b)=>(Number(b.score)||0)-(Number(a.score)||0)||String(a.nickname).localeCompare(String(b.nickname))).slice(0,RANK_LIMIT);rankCacheAt[period]=Date.now();return rankCache[period]}
+async function fetchOpponents(){const url=SB_EP+'?select=id,nickname,score,created_at,player_id,match_id,score_events,duration_seconds&player_id=neq.'+encodeURIComponent(playerId)+'&order=score.desc,created_at.asc&limit=1000';const r=await tfetch(url,{headers:SB_H});if(!r.ok)throw new Error('Oponentes HTTP '+r.status);return await r.json()}
+async function fetchPersonalBest(){const url=SB_EP+'?select=score&player_id=eq.'+encodeURIComponent(playerId)+'&order=score.desc&limit=1';const r=await tfetch(url,{headers:SB_H});if(!r.ok)throw new Error('Recorde pessoal HTTP '+r.status);const rows=await r.json();return rows.length?Number(rows[0].score)||0:0}
 function scoreAt(events,sec){if(!Array.isArray(events)||!events.length)return 0;let prev=events[0];for(const e of events){if(Number(e.t)>sec)break;prev=e}return Number(prev.s||0)}
 function setRaceLane(fillId,tagId,pct,label,initial){const fill=$(fillId),tag=$(tagId);fill.style.width=Math.max(0,Math.min(100,pct))+'%';tag.querySelector('b').textContent=label;tag.querySelector('i').textContent=initial}
 async function prepareRaceOpponent(){
@@ -904,5 +930,5 @@ const step=()=>{if(tok!==finTok)return;if(i>=rows.length){setTimeout(done,550);r
 const tick=()=>{if(tok!==finTok)return;const p=Math.min(1,(performance.now()-t1)/600),v=Math.round(r[3]*p);el.lastChild.textContent='+'+fmtPts(v);$('tt2').textContent=fmtPts(total+v);if(p<1)requestAnimationFrame(tick);else{total+=r[3];$('tt2').animate([{transform:'scale(1.3)'},{transform:'scale(1)'}],250);i++;setTimeout(step,250)}};setTimeout(tick,200)};
 step()}
 
-size();init();if(pname){if(window.__fbLoading)window.addEventListener('fruitbreak:loading-finished',beginRankChallenge,{once:true});else beginRankChallenge()}else{start('inf');askName()}addEventListener('resize',size,{passive:true});new ResizeObserver(size).observe($('bw'));requestAnimationFrame(loop);
+size();init();if(pname){window.fbReady.then(()=>beginRankChallenge())}else{start('inf');askName()}addEventListener('resize',size,{passive:true});new ResizeObserver(size).observe($('bw'));requestAnimationFrame(loop);
 </script></body></html>

@@ -1,5 +1,13 @@
 # Linha do tempo — Block Break
 
+## 12/12/2026 — Revisão do carregamento e dos botões do menu
+- Tela de abertura saiu do iframe (`fruit-break-loading 2.html`) e virou `loader.js`, tocada em canvas direto no `index.html`. Sem `postMessage`, sem três timers de segurança competindo: o jogo espera uma única Promise (`fbReady`) e, se o loader falhar, um timer de 8 s libera tudo.
+- `sw.js`: a instalação não falha mais se um arquivo da lista estiver ausente; código (HTML/JS/CSS) usa rede primeiro, então atualizações chegam sem precisar subir o número do cache; pedidos de áudio com `Range` não passam pelo SW.
+- Workflow de deploy agora publica `loader.js`, `install-break-fruit.svg` e o ícone 512, e falha o deploy se `sw.js` ou `index.html` referenciarem arquivo que não foi publicado.
+- Manifesto PWA com ícones PNG 192 e 512 (o Chrome exige PNG para oferecer a instalação).
+- Botões Ranqueado / Treinamento / Instalar refeitos em um bloco de CSS único, com layout que se adapta à largura disponível (nenhum texto cortado de 320 px a 1920 px), foco por teclado e aviso de instalação dentro do jogo no lugar do `alert()`.
+- Pedidos ao Supabase do embate têm timeout de 10 s (antes podiam ficar eternamente em "Procurando próximo desafiante…").
+
 ## 12/12/2026 — Identidade visual e instalação do Break Fruit
 - Ícone do aplicativo redesenhado: cabeça branca do Android maior, posicionada atrás de um bloco azul no tom do combo.
 - O botão de instalação e o ícone do aplicativo passam a compartilhar a mesma identidade visual.
