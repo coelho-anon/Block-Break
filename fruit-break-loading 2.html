@@ -152,7 +152,8 @@ function frame(now){
 function finish(){cancelAnimationFrame(raf);window.dispatchEvent(new CustomEvent('fruitbreak:loaded'));
  R.style.display='none'}
 addEventListener('resize',rs);
-window.FruitBreakLoader={duration:DUR*1000,replay:start};
+R.addEventListener('pointerdown',e=>{e.preventDefault();e.stopImmediatePropagation()},{capture:true});
+R.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation()},{capture:true});
 start();
 })();
 </script>
