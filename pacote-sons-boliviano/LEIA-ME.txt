@@ -1,0 +1,16 @@
+PACOTE BOLIVIANO - Block Break / Frutinhas
+Formato: WAV mono, 22.05 kHz, 16 bits. Sons sintetizados (instrumentos andinos imitados).
+Instrumentos: quena (flauta), zampoña/siku (flauta de pan), charango (cordas),
+bombo, redoblante, chajchas (chocalho de sementes), pututu (corneta de concha), metais.
+
+MUSICA (loops perfeitos)
+ 01_huayno_alegre.wav     120 BPM, huayño em Lá menor, alegre   -> partida normal (16s)
+ 02_morenada_embate.wav    84 BPM, morenada em Ré menor, pesada -> tela de embate (23s)
+ 03_caporales_turbo.wav   150 BPM, caporales, enérgica          -> últimos 8s / modo quente (13s)
+
+EFEITOS (mesmos nomes do pacote arcade, para trocar facilmente)
+ quebrar_1..5 (zampoña, sobe com o grupo), toque_invalido (pututu grave), bloco_cai (bombo)
+ especial_criado, especial_linha_coluna, especial_bomba, especial_arcoiris
+ energia_carga, energia_completa, contagem_bip, contagem_vai, timer_tique, timer_fim_gongo
+ whoosh, embate_impacto, vitoria, derrota, novo_recorde, passou_rival, rival_passou
+ contagem_pontos, combo_tique, modo_quente, clique_botao
