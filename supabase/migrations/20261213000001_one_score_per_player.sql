@@ -18,8 +18,7 @@ where scores.id = ranked.id
 
 -- Necessário para o upsert do jogo (on_conflict=player_id).
 create unique index if not exists block_break_leaderboard_player_unique
-  on public.block_break_leaderboard (player_id)
-  where player_id is not null;
+  on public.block_break_leaderboard (player_id);
 
 -- O cliente pode atualizar o registro existente para refletir o nome atual
 -- e substituir a pontuação somente quando for melhor (regra aplicada pelo jogo).
