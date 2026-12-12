@@ -607,10 +607,10 @@ const fit=t=>Math.round(Math.min(150,Math.max(48,Wd*.88/(String(t).length*.62)))
 const el=document.createElement('div');el.id='clash';
 el.innerHTML='<div class="cl-wrap"><div class="cl-half rv"></div><div class="cl-half pl"></div><div class="cl-rays"></div><svg class="cl-svg" viewBox="0 0 100 100" preserveAspectRatio="none"><line x1="0" y1="56" x2="100" y2="44" stroke="#fff" stroke-width="5" vector-effect="non-scaling-stroke" stroke-linecap="round"/></svg>'
 +'<div class="cl-score rs" style="font-size:'+fit(A)+'px">'+esc(A)+'</div><div class="cl-rank rr">#'+esc(rvR)+'</div><div class="cl-score ps" style="font-size:'+fit(Bp)+'px">'+esc(Bp)+'</div><div class="cl-rank pr">#'+esc(myR)+'</div>'
-+'<div class="cl-name rn">'+esc(rvN)+'</div><div class="cl-name pn">'+esc(pname||'Você')+'</div><div class="cl-vs">VS</div></div><div class="cl-flash"></div><div class="cl-tip">toque para pular</div>';
++'<div class="cl-name rn">'+esc(rvN)+'</div><div class="cl-name pn">'+esc(pname||'Você')+'</div><div class="cl-vs">VS</div></div><div class="cl-flash"></div><div class="cl-tip">PREPARE-SE PARA O EMBATE</div>';
 document.body.appendChild(el);const q=s=>el.querySelector(s),wrap=q('.cl-wrap');
 for(let i=0;i<16;i++){const d=document.createElement('i');d.className='cl-sp';d.style.left=R()*100+'%';d.style.animationDuration=3+R()*3+'s';d.style.animationDelay=-R()*5+'s';wrap.appendChild(d)}
-let dead=0;const tm=[];const end=()=>{if(dead)return;dead=1;playSfx('impact',.82);tm.forEach(clearTimeout);fadeMusic('huayno');el.animate([{opacity:1},{opacity:0}],{duration:300}).onfinish=()=>el.remove();done()};el.onclick=end;
+let dead=0;const tm=[];const end=()=>{if(dead)return;dead=1;playSfx('impact',.82);tm.forEach(clearTimeout);fadeMusic('huayno');el.style.pointerEvents='none';el.animate([{opacity:1},{opacity:0}],{duration:300}).onfinish=()=>{el.remove();done()}};
 const Tf=(x,y,s=1)=>'translate(-50%,-50%) translate('+x+'px,'+y+'px) scale('+s+')',rn=q('.rn'),pn=q('.pn'),vs=q('.cl-vs');
 const rest={r:-Hh*.40,p:Hh*.10};
 rn.style.transform=Tf(Wd,-24);pn.style.transform=Tf(-Wd,24);
@@ -638,7 +638,7 @@ async function beginRankChallenge(){
   const isRematch=!!rematchName;start('rank',true);const introToken=finTok;
   $('ov').classList.remove('show');$('msg').textContent=isRematch?'Preparando revanche…':'Procurando próximo desafiante…';await prepareRaceOpponent();if(mode!=='rank'||introToken!==finTok)return;
   if(isRematch){cdEnd=performance.now()+3000;$('msg').textContent='Prepare-se para a revanche!';return}
-  clashIntro(raceOpponent,()=>{if(mode!=='rank'||introToken!==finTok)return;rkFix=null;cdEnd=performance.now()+3000;$('msg').textContent='Prepare-se!'});
+  let introFinished=false;const beginCountdown=()=>{if(introFinished||mode!=='rank'||introToken!==finTok)return;introFinished=true;rkFix=null;cdEnd=performance.now()+3500;$('msg').textContent='Prepare-se!'};clashIntro(raceOpponent,beginCountdown);setTimeout(beginCountdown,8500);
  }
 document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>{rematchName='';if(b.dataset.m==='rank')beginRankChallenge();else start(b.dataset.m)});
 function charge(){playSfx('charge',.62);const cand=[];for(let r=ROWS-1;r>=ROWS-3;r--)for(let c=0;c<COLS;c++)if(!g[c][r].pw)cand.push(g[c][r]);const ts=[];for(let n=0;n<1&&cand.length;n++)ts.push(cand.splice(R()*Math.min(cand.length,COLS*1.5)|0,1)[0]);CH={ts,p:0,orbCount:0};carry=pts;pts=goal}
