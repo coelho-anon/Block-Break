@@ -366,10 +366,10 @@ const MUSIC_TRACKS={
 };
 Object.values(MUSIC_TRACKS).forEach(a=>{a.loop=true;a.preload='none';a.volume=0});
 let musicEnabled=true;try{musicEnabled=localStorage.getItem('break-fruit-music')!=='off'}catch(e){}
-let activeMusic='',musicFadeToken=0;
+let activeMusic='',musicFadeToken=0,musicStopping=false;
 function updateMusicButton(){const b=document.getElementById('musicToggle');if(!b)return;b.classList.toggle('off',!musicEnabled);b.textContent=musicEnabled?'♫':'♪';b.title=musicEnabled?'Música ligada':'Música desligada';b.setAttribute('aria-label',musicEnabled?'Desativar música':'Ativar música')}
 function fadeMusic(name){
- if(!musicEnabled)return;
+ if(!musicEnabled)return;musicStopping=false;
  const next=MUSIC_TRACKS[name];if(!next)return;
  if(activeMusic===name&&!next.paused)return;
  const token=++musicFadeToken,old=activeMusic?MUSIC_TRACKS[activeMusic]:null;
@@ -380,7 +380,7 @@ function fadeMusic(name){
  const fade=now=>{if(token!==musicFadeToken)return;const p=Math.min(1,(now-begin)/duration);if(old&&old!==next){old.volume=Math.max(0,.48*(1-p));if(p>=1){old.pause();old.currentTime=0}}next.volume=.48*p;if(p<1)requestAnimationFrame(fade)};
  requestAnimationFrame(fade);
 }
-function stopGameMusic(){const token=++musicFadeToken,begin=performance.now(),duration=320;const fade=now=>{if(token!==musicFadeToken)return;const p=Math.min(1,(now-begin)/duration);Object.values(MUSIC_TRACKS).forEach(a=>{a.volume*=1-p;if(p>=1){a.pause();a.currentTime=0;a.volume=0}});if(p<1)requestAnimationFrame(fade);else activeMusic=''};requestAnimationFrame(fade)}
+function stopGameMusic(){if(musicStopping||!activeMusic)return;musicStopping=true;const token=++musicFadeToken,begin=performance.now(),duration=320;const fade=now=>{if(token!==musicFadeToken)return;const p=Math.min(1,(now-begin)/duration);Object.values(MUSIC_TRACKS).forEach(a=>{a.volume*=1-p;if(p>=1){a.pause();a.currentTime=0;a.volume=0}});if(p<1)requestAnimationFrame(fade);else{activeMusic='';musicStopping=false}};requestAnimationFrame(fade)}
 function toggleGameMusic(){musicEnabled=!musicEnabled;try{localStorage.setItem('break-fruit-music',musicEnabled?'on':'off')}catch(e){}updateMusicButton();if(musicEnabled)fadeMusic(mode==='rank'?'huayno':'huayno');else stopGameMusic()}
 document.getElementById('musicToggle')?.addEventListener('click',toggleGameMusic);
 updateMusicButton();
