@@ -1,4 +1,4 @@
-const CACHE_NAME='break-fruit-shell-v7';
+const CACHE_NAME='break-fruit-shell-v8';
 const APP_FILES=['./','./index.html','./nickname-filter.js','./manifest.webmanifest','./break-fruit-icon.svg','./break-fruit-icon-192.png','./break-fruit-icon-192.png'];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(APP_FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('break-fruit-shell-')&&key!==CACHE_NAME).map(key=>caches.delete(key)))).then(()=>self.clients.claim()))});

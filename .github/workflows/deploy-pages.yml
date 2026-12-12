@@ -29,7 +29,7 @@ jobs:
         run: |
           mkdir -p _site/supabase/migrations
           cp index.html Frutinhas.html nickname-filter.js COMPETICOES.md manifest.webmanifest sw.js break-fruit-icon.svg break-fruit-icon-192.png _site/
-          cp -R pacote-sons-boliviano _site/
+          cp -R pacote-sons-boliviano pacote-sons-boliviano-v2 _site/
           cp supabase/migrations/*.sql _site/supabase/migrations/
           touch _site/.nojekyll
 
