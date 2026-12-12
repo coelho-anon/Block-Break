@@ -374,10 +374,10 @@ body.install-prompt-open .ov{padding-bottom:calc(108px + env(safe-area-inset-bot
 #fb-loader canvas{display:block;width:100%;height:100%}
 
 </style>
+<style></style>
 </head><body>
 <div id="bgG" class="bgg"></div><div id="bgR" class="bgg"></div>
-<div id="fb-loader" role="status" aria-label="Carregando Fruit Break"><canvas id="fb-c"></canvas></div>
-<script>window.FB_ONCE=true;</script>
+
 <script>
 
 /* Fruit Break - tela de loading (5s).
@@ -527,6 +527,10 @@ start();
 
 </script>
 
+<iframe id="fb-frame" title="Tela de carregamento Break Fruit" src="./fruit-break-loading%202.html" allow="autoplay"></iframe>
+<script>
+(()=>{const f=document.getElementById('fb-frame');let done=false;const end=()=>{if(done)return;done=true;f.style.opacity='0';setTimeout(()=>f.remove(),500)};f.addEventListener('load',()=>{setTimeout(end,5000)});})();
+</script>
 <div id="app">
 <div id="top"><div id="score">0</div><button type="button" id="musicToggle" aria-label="Desativar música" title="Música ligada">♫</button><button type="button" id="sfxToggle" aria-label="Desativar efeitos sonoros" title="Efeitos sonoros ligados">♪</button><div class="bar" style="height:28px;flex:1"><div id="fire" style="height:100%;width:100%;border-radius:14px;background:#58cc02;transition:width .2s linear"></div><div id="ttxt" style="position:absolute;inset:0;display:grid;place-items:center;font-size:16px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.45)">0:30</div></div></div>
 <div class="bar" id="cbar"><div id="fill"></div><div id="ptxt">0/5</div></div>
