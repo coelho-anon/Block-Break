@@ -88,7 +88,7 @@ button:focus-visible{outline:3px solid #ffc800;outline-offset:3px}
 }
 /* Paisagem (celular, tablet e desktop): painel à esquerda, tabuleiro à direita */
 @media (min-aspect-ratio:11/10) and (max-height:700px){
-  #app{display:grid;max-width:1000px;grid-template-columns:minmax(150px,.85fr) minmax(0,1.15fr);grid-template-rows:auto auto auto minmax(0,1fr) auto auto;align-items:center;gap:8px 14px}
+  #app{display:grid;max-width:1000px;grid-template-columns:minmax(150px,.85fr) minmax(0,1.15fr);grid-template-rows:auto auto auto minmax(0,1fr) auto;align-items:center;gap:8px 14px}
   #top{grid-column:1;grid-row:1}
   #cbar{display:none!important}
   #msg{grid-column:1;grid-row:4;height:auto;min-height:0;max-height:1.5em;font-size:clamp(12px,2.2vw,19px)}
@@ -363,7 +363,7 @@ window.breakFruitInstallAvailable=!window.matchMedia('(display-mode: standalone)
 window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredBreakFruitInstall=event;window.breakFruitInstallAvailable=true;document.querySelectorAll('#installBreakFruit,#installBreakFruitPersistent').forEach(b=>b.classList.add('show'))});
 window.addEventListener('appinstalled',()=>{deferredBreakFruitInstall=null;window.breakFruitInstallAvailable=false;document.querySelectorAll('#installBreakFruit,#installBreakFruitPersistent').forEach(b=>b.remove())});
 async function installBreakFruitApp(){if(deferredBreakFruitInstall){deferredBreakFruitInstall.prompt();const choice=await deferredBreakFruitInstall.userChoice;deferredBreakFruitInstall=null;if(choice?.outcome==='accepted'){window.breakFruitInstallAvailable=false;document.querySelectorAll('#installBreakFruit').forEach(b=>b.remove())}return}if(/iPhone|iPad|iPod/i.test(navigator.userAgent)){alert('Para instalar o Break Fruit no iPhone/iPad, toque em Compartilhar e escolha “Adicionar à Tela de Início”.')}else{alert('Para instalar o Break Fruit, abra o menu do navegador (⋮) e escolha “Instalar app” ou “Adicionar à tela inicial”.')}}
-const persistentInstallButton=document.getElementById('installBreakFruitPersistent');if(persistentInstallButton)persistentInstallButton.addEventListener('click',installBreakFruitApp);
+const persistentInstallButton=document.getElementById('installBreakFruitPersistent');if(persistentInstallButton){if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true)persistentInstallButton.remove();else persistentInstallButton.addEventListener('click',installBreakFruitApp)}
 if('serviceWorker' in navigator&&location.protocol!=='file:'){window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js?v=3',{updateViaCache:'none'});await reg.update()}catch(err){console.warn('Service worker indisponível:',err)}})}
 const C=['#1cb0f6','#58cc02','#ffc800','#ff4b4b','#ce82ff','#ff9600'],
 D=['#1899d6','#58a700','#e0a800','#d92b2b','#a560e8','#e08200'],
