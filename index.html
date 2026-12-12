@@ -351,10 +351,11 @@ button:focus-visible{outline:3px solid #ffc800;outline-offset:3px}
 /* PWA + instalação Android */
 let deferredBreakFruitInstall=null;
 const isAndroidDevice=/Android/i.test(navigator.userAgent);
-window.breakFruitInstallAvailable=isAndroidDevice&&!window.matchMedia('(display-mode: standalone)').matches;
+// Exibir o botão em qualquer dispositivo ainda não instalado; o navegador define o fluxo.
+window.breakFruitInstallAvailable=!window.matchMedia('(display-mode: standalone)').matches;
 window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredBreakFruitInstall=event;window.breakFruitInstallAvailable=true;document.querySelectorAll('#installBreakFruit').forEach(b=>b.classList.add('show'))});
 window.addEventListener('appinstalled',()=>{deferredBreakFruitInstall=null;window.breakFruitInstallAvailable=false;document.querySelectorAll('#installBreakFruit').forEach(b=>b.remove())});
-async function installBreakFruitApp(){if(deferredBreakFruitInstall){deferredBreakFruitInstall.prompt();const choice=await deferredBreakFruitInstall.userChoice;deferredBreakFruitInstall=null;if(choice?.outcome==='accepted'){window.breakFruitInstallAvailable=false;document.querySelectorAll('#installBreakFruit').forEach(b=>b.remove())}return}if(isAndroidDevice){alert('Para instalar o Break Fruit, abra o menu ⋮ do Chrome e toque em “Instalar app” ou “Adicionar à tela inicial”.')}else{alert('A instalação está disponível pelo menu do navegador: “Adicionar à tela inicial”.')}}
+async function installBreakFruitApp(){if(deferredBreakFruitInstall){deferredBreakFruitInstall.prompt();const choice=await deferredBreakFruitInstall.userChoice;deferredBreakFruitInstall=null;if(choice?.outcome==='accepted'){window.breakFruitInstallAvailable=false;document.querySelectorAll('#installBreakFruit').forEach(b=>b.remove())}return}if(/iPhone|iPad|iPod/i.test(navigator.userAgent)){alert('Para instalar o Break Fruit no iPhone/iPad, toque em Compartilhar e escolha “Adicionar à Tela de Início”.')}else{alert('Para instalar o Break Fruit, abra o menu do navegador (⋮) e escolha “Instalar app” ou “Adicionar à tela inicial”.')}}
 if('serviceWorker' in navigator&&location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('Service worker indisponível:',err)))}
 const C=['#1cb0f6','#58cc02','#ffc800','#ff4b4b','#ce82ff','#ff9600'],
 D=['#1899d6','#58a700','#e0a800','#d92b2b','#a560e8','#e08200'],
