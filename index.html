@@ -366,7 +366,29 @@ button:focus-visible{outline:3px solid #ffc800;outline-offset:3px}
 #installBreakFruitPersistent.show{display:flex;animation:none}
 body.install-prompt-open .ov{padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))}
 @media(max-width:400px){#installBreakFruitPersistent{min-height:62px;padding:4px 2px}#installBreakFruitPersistent .install-logo{max-height:39px}#installBreakFruitPersistent .install-action{font-size:9px}}
-</style></head><body>
+
+#fb-loader{position:fixed;inset:0;z-index:99999;background:#0c161e;opacity:1;visibility:visible;transition:opacity .45s ease,visibility .45s;overflow:hidden;pointer-events:auto}
+#fb-loader.done{opacity:0;visibility:hidden;pointer-events:none}
+#fb-loader canvas{display:block;width:100%;height:100%}</style></head><body>
+<div id="fb-loader" role="status" aria-label="Carregando Break Fruit"><canvas id="fb-c"></canvas></div>
+<script>
+(()=>{const root=document.getElementById('fb-loader'),cv=document.getElementById('fb-c'),ctx=cv.getContext('2d'),reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const colors=['#ffd140','#b278ff','#ff6982','#58d68d','#ff963c','#60ceff'];let W=0,H=0,D=1,start=performance.now(),raf=0,items=[];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),ease=v=>{v=clamp(v,0,1);return 1-Math.pow(1-v,3)};
+function resize(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*D;cv.height=H*D;ctx.setTransform(D,0,0,D,0,0);items=Array.from({length:46},(_,i)=>({x:Math.random()*W,y:Math.random()*H,s:18+Math.random()*42,v:40+Math.random()*130,c:colors[i%6],r:Math.random()*6,vr:(Math.random()-.5)*1.5}))}
+function round(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
+function draw(now){const t=(now-start)/1000,dt=1/60;ctx.clearRect(0,0,W,H);ctx.fillStyle='#0c161e';ctx.fillRect(0,0,W,H);
+const glow=ctx.createRadialGradient(W/2,H*.42,0,W/2,H*.42,Math.max(W,H)*.72);glow.addColorStop(0,'rgba(20,130,190,.3)');glow.addColorStop(1,'rgba(12,22,30,0)');ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
+items.forEach(b=>{if(!reduce){b.y+=b.v*dt;b.x-=b.v*.22*dt;b.r+=b.vr*dt;if(b.y>H+60){b.y=-60;b.x=Math.random()*W}}ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.r);ctx.globalAlpha=.34;const g=ctx.createLinearGradient(-b.s/2,-b.s/2,b.s/2,b.s/2);g.addColorStop(0,'#fff');g.addColorStop(.25,b.c);g.addColorStop(1,b.c);round(-b.s/2,-b.s/2,b.s,b.s*.88,b.s*.2);ctx.fillStyle=g;ctx.fill();ctx.restore()});
+const portrait=W/H<.95,cx=W/2,cy=H*(portrait?.36:.39),fs=Math.min(portrait?H*.13:H*.2,W*(portrait?.84:.75)/5.5),pop=ease((t-.8)/.55);
+ctx.save();ctx.translate(cx,cy);ctx.scale(.65+.35*pop,.65+.35*pop);ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='1000 '+fs+'px system-ui';ctx.lineJoin='round';ctx.lineWidth=Math.max(5,fs*.12);ctx.strokeStyle='#087fc4';ctx.strokeText('BREAK FRUIT',0,0);const grad=ctx.createLinearGradient(0,-fs,0,fs);grad.addColorStop(0,'#fff');grad.addColorStop(.55,'#a9e7ff');grad.addColorStop(1,'#36b9f5');ctx.fillStyle=grad;ctx.fillText('BREAK FRUIT',0,0);ctx.restore();
+ctx.textAlign='center';ctx.font='800 '+Math.max(14,Math.min(20,W*.042))+'px system-ui';ctx.fillStyle='#cdeeff';ctx.globalAlpha=ease((t-1.45)/.35);ctx.fillText('Quebre as frutas. Suba no ranking.',cx,cy+fs*.95);ctx.globalAlpha=1;
+const bw=Math.min(W*.78,560),bh=13,by=H*(portrait?.65:.68),p=ease(t/4.55);round(cx-bw/2,by,bw,bh,9);ctx.fillStyle='rgba(255,255,255,.13)';ctx.fill();const lg=ctx.createLinearGradient(cx-bw/2,0,cx+bw/2,0);lg.addColorStop(0,'#185aff');lg.addColorStop(.55,'#00baff');lg.addColorStop(1,'#55f0ff');round(cx-bw/2,by,Math.max(bh,bw*p),bh,9);ctx.fillStyle=lg;ctx.shadowColor='#00baff';ctx.shadowBlur=16;ctx.fill();ctx.shadowBlur=0;ctx.font='800 13px system-ui';ctx.fillStyle='#70dfff';ctx.fillText('CARREGANDO… '+Math.round(p*100)+'%',cx,by-18);
+if(t>3.45){ctx.globalAlpha=ease((t-3.45)/.45);ctx.font='700 13px system-ui';ctx.fillStyle='#a8c9dc';ctx.fillText('Desenvolvido por',cx,H*(portrait?.79:.8)-10);ctx.font='900 28px system-ui';ctx.fillStyle='#fff';ctx.fillText('CoelhoAnon',cx,H*(portrait?.79:.8)+22);ctx.globalAlpha=1}
+if(t>=5){root.classList.add('done');cancelAnimationFrame(raf);setTimeout(()=>root.remove(),500);return}raf=requestAnimationFrame(draw)}
+resize();addEventListener('resize',resize,{passive:true});raf=requestAnimationFrame(draw)})();
+</script>
+
 <div id="bgG" class="bgg"></div><div id="bgR" class="bgg"></div>
 <div id="app">
 <div id="top"><div id="score">0</div><button type="button" id="musicToggle" aria-label="Desativar música" title="Música ligada">♫</button><button type="button" id="sfxToggle" aria-label="Desativar efeitos sonoros" title="Efeitos sonoros ligados">♪</button><div class="bar" style="height:28px;flex:1"><div id="fire" style="height:100%;width:100%;border-radius:14px;background:#58cc02;transition:width .2s linear"></div><div id="ttxt" style="position:absolute;inset:0;display:grid;place-items:center;font-size:16px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.45)">0:30</div></div></div>
