@@ -434,10 +434,10 @@ updateMusicButton();
 
 /* Efeitos sonoros: buffers preparados antecipadamente e mixagem independente. */
 const SFX_BASE='./sounds/';
-const SFX_FILES={break1:'Highlight.wav',break2:'Clicked_In.wav',break3:'Clicked_Out.wav',break4:'Currency.wav',break5:'Success.wav',block:'Lock.wav',click:'Button_Pressed.wav',combo:'Currency.wav',count:'Dialogue_Blip.wav',points:'Currency.wav',go:'Confirm.wav',loss:'Failure.wav',impact:'Warning.wav',charge:'Unlock.wav',full:'Success.wav',rain:'Unlock.wav',bomb:'Purchase.wav',created:'Success.wav',line:'Warning.wav',fury:'Warning.wav',record:'Success.wav',passed:'Highlight.wav',rival:'Failure.wav',timerEnd:'Warning.wav',timer:'Dialogue_Blip.wav',invalid:'Cancel.wav',win:'Success.wav',whoosh:'Menu_Open.wav'};
+const SFX_FILES={break1:'Clicked_In.wav',break2:'Clicked_Out.wav',break3:'Highlight.wav',combo2:'Dialogue_Expression.wav',combo3:'Currency.wav',combo4:'Unlock.wav',combo5:'Success.wav',block:'Lock.wav',click:'Button_Pressed.wav',count:'Dialogue_Blip.wav',points:'Currency.wav',go:'Confirm.wav',loss:'Failure.wav',impact:'Warning.wav',charge:'Lock.wav',full:'Success.wav',rain:'Unlock.wav',bomb:'Purchase.wav',created:'Confirm.wav',line:'Lock.wav',fury:'Dialogue_Expression.wav',record:'Success.wav',passed:'Highlight.wav',rival:'Warning.wav',timerEnd:'Warning.wav',timer:'Dialogue_Blip.wav',invalid:'Cancel.wav',win:'Success.wav',whoosh:'Menu_Open.wav',menuClose:'Menu_Close.wav',pause:'Pause.wav',unpause:'Unpause.wav'};
 let sfxEnabled=true;try{sfxEnabled=localStorage.getItem('break-fruit-sfx')!=='off'}catch(e){}
 let sfxContext=null,sfxMaster=null;const sfxBuffers={},sfxLoading={};
-function initSfxAudio(){if(sfxContext)return sfxContext;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;sfxContext=new AC();sfxMaster=sfxContext.createGain();sfxMaster.gain.value=.32;sfxMaster.connect(sfxContext.destination);return sfxContext}
+function initSfxAudio(){if(sfxContext)return sfxContext;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;sfxContext=new AC();sfxMaster=sfxContext.createGain();sfxMaster.gain.value=.42;sfxMaster.connect(sfxContext.destination);return sfxContext}
 function unlockSfx(){const ctx=initSfxAudio();if(ctx&&ctx.state==='suspended')ctx.resume().catch(err=>console.warn('Não foi possível ativar os efeitos sonoros:',err))}
 function loadSfx(key){if(sfxBuffers[key]||sfxLoading[key])return sfxLoading[key];const ctx=initSfxAudio();if(!ctx||!SFX_FILES[key])return Promise.resolve();sfxLoading[key]=fetch(SFX_BASE+SFX_FILES[key]).then(response=>{if(!response.ok)throw new Error('HTTP '+response.status+' ao carregar '+SFX_FILES[key]);return response.arrayBuffer()}).then(data=>ctx.decodeAudioData(data)).then(buffer=>{sfxBuffers[key]=buffer;delete sfxLoading[key];return buffer}).catch(err=>{delete sfxLoading[key];console.warn('Falha ao preparar efeito sonoro '+key+':',err);return null});return sfxLoading[key]}
 function preloadSfx(){initSfxAudio();Object.keys(SFX_FILES).forEach(loadSfx)}
@@ -506,10 +506,10 @@ const t0=g[c][r];let gr=collect(c,r);if(t0.pw){const fx=t0.pw==='rain'?'rain':t0
 const T=performance.now();if(false&&T<fire&&!t0.pw){const s=new Set(gr.map(([a,b])=>a*99+b));gr.slice().forEach(([a,b])=>[[1,0],[-1,0],[0,1],[0,-1]].forEach(([u,v])=>{const A=a+u,B=b+v;if(A>=0&&B>=0&&A<COLS&&B<ROWS&&!s.has(A*99+B)&&g[A][B].y===B&&!g[A][B].pw){s.add(A*99+B);gr.push([A,B])}}))}
 const nsp=gr.reduce((q,[a,b])=>q+(g[a][b].pw?1:0),0),k=t0.k,n=gr.length,keep=!nsp&&T>=fire&&n>=5;let fs=0;spd=Math.min(1,spd+.16+n*.02);
 ST.sp+=nsp;if(!nsp)ST.big=Math.max(ST.big,n);ST.br+=n;
-playSfx('break'+(1+Math.floor(Math.random()*5)),Math.min(.82,.42+n*.025));if(nsp)playSfx('impact',.62);
+playSfx(n>=8?'break3':n>=5?'break2':'break1',Math.min(.9,.5+n*.035));if(nsp)playSfx('impact',.68);
 streak=n>=4?streak+1:0;
 if(n>=6||streak>=2){fire=Math.max(fire,T+5000);fs=1}
-if(streak>1)playSfx('combo',Math.min(.8,.42+streak*.05));
+if(streak===2)playSfx('combo2',.62);else if(streak===3)playSfx('combo3',.68);else if(streak===4)playSfx('combo4',.74);else if(streak===5||(streak>5&&streak%3===2))playSfx('combo5',.82);
 let sx=0,sy=0;
 gr.forEach(([a,b])=>{const px=a*S+S/2,py=Math.max(S/2,g[a][b].y*S+S/2);sx+=px;sy+=py;if(keep&&a===c&&b===r)return;burst(px,py,C[g[a][b].k],Math.min(10,5+(n>>1)));g[a][b]=null});if(keep){t0.pw=n>=10?'rain':n>=8?(R()<.5?'nova':'bomb'):n>=6?(R()<.5?'cross':'row'):(R()<.5?'row':'col');t0.sc=.3;t0.gl=1;playSfx('created',.72)}
 const I=Math.min(1,(n-3)/6+streak*.18);tr=Math.min(1,tr+(.05+I*.18)*(.2+heat));ec=C[k];heat=Math.min(1,heat+.035+n*.006+(t0.pw?.04:0));inten=Math.max(inten,I*heat*heat);
