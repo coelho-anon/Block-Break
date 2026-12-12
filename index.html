@@ -449,7 +449,7 @@ function playSfxBuffer(key,volume){const ctx=sfxContext,buffer=sfxBuffers[key];i
 function playSfx(key,volume=.72){if(!sfxEnabled||!SFX_FILES[key])return;if(!sfxBuffers[key]){loadSfx(key);return}playSfxBuffer(key,volume)}
 function playMergeSound(groupSize,isSpecial){
  const tier=Math.max(1,Math.min(5,Math.floor((Math.max(3,groupSize)-3)/1)+1));
- playSfx((isSpecial?'special':'merge')+tier,isSpecial?.88:.78);
+ playSfx((isSpecial?'special':'merge')+tier,isSpecial ? .88 : .78);
 }
 function playBubbleCombo(groupSize,comboLevel){
  const ctx=sfxContext,buffer=sfxBuffers.bubble;if(!ctx||!buffer||!sfxEnabled)return;
