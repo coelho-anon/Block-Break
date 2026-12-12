@@ -790,7 +790,7 @@ $('tt3').textContent=fmtPts(total);$('pill').textContent=fmtPts(total);$('rec').
  // Result detail and call to action
  rr(112,925,856,125,28,'rgba(255,255,255,.09)');ctx.fillStyle='#fff';ctx.font='800 34px system-ui';ctx.fillText(rival?(won?'VOCÊ VENCEU O DESAFIO':tied?'EMPATE NO PLACAR':'DESAFIO CONCLUÍDO'):'SEU RESULTADO',540,978);
  ctx.fillStyle='rgba(255,255,255,.78)';ctx.font='600 27px system-ui';ctx.fillText(rival?(tied?'Pontuação igual':(won?'Vantagem de ':'Diferença de ')+fmtPts(Math.abs(total-rivalScore))+' pontos'):'Continue jogando para entrar no ranking',540,1022);
- rr(112,1100,856,116,30,'linear-gradient(90deg,#278eec,#35c5ed)');ctx.fillStyle='#fff';ctx.font='900 30px system-ui';ctx.fillText('JOGUE TAMBÉM  •  ENTRE NO RANKING',540,1150);
+ const ctaGrad=ctx.createLinearGradient(112,1100,968,1216);ctaGrad.addColorStop(0,'#278eec');ctaGrad.addColorStop(1,'#35c5ed');rr(112,1100,856,116,30,ctaGrad);ctx.fillStyle='#fff';ctx.font='900 30px system-ui';ctx.fillText('JOGUE TAMBÉM  •  ENTRE NO RANKING',540,1150);
  ctx.font='700 25px system-ui';ctx.fillText('coelho-anon.github.io/Block-Break',540,1190);
  try{
   const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('Não foi possível gerar a imagem')),'image/png'));
