@@ -149,8 +149,7 @@ function frame(now){
  if(fl>.01){x.fillStyle=`rgba(255,255,255,${fl})`;x.fillRect(0,0,W,H)}
  raf=requestAnimationFrame(frame)}
 
-function finish(){cancelAnimationFrame(raf);window.dispatchEvent(new CustomEvent('fruitbreak:loaded'));window.parent.dispatchEvent(new CustomEvent('fruitbreak:loading-finished'));
- R.style.display='none'}
+function finish(){cancelAnimationFrame(raf);window.dispatchEvent(new CustomEvent('fruitbreak:loaded'));R.style.display='none';try{window.parent.postMessage({type:'fruitbreak-loading-finished'},location.origin)}catch(e){window.parent.postMessage({type:'fruitbreak-loading-finished'},'*')}}
 addEventListener('resize',rs);
 R.addEventListener('pointerdown',e=>{e.preventDefault();e.stopImmediatePropagation()},{capture:true});
 R.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation()},{capture:true});
