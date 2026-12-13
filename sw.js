@@ -5,7 +5,7 @@
    - Resto (sons, imagens): cache primeiro.
    - A instalação NÃO falha se um arquivo da lista estiver faltando (antes um 404 derrubava o SW inteiro). */
 const CACHE_NAME='break-fruit-shell-v26';
-const APP_FILES=['./','./index.html','./loader.js','./nickname-filter.js','./manifest.webmanifest','./break-fruit-icon.svg','./break-fruit-icon-192.png','./break-fruit-icon-512.png','./install-break-fruit.svg'];
+const APP_FILES=['./','./index.html','./loader.js','./share-card.js','./nickname-filter.js','./manifest.webmanifest','./break-fruit-icon.svg','./break-fruit-icon-192.png','./break-fruit-icon-512.png','./install-break-fruit.svg'];
 const CODE=/\.(?:html|js|css|webmanifest|svg)$/i;
 
 self.addEventListener('install',event=>{

@@ -1,5 +1,12 @@
 # Linha do tempo — Block Break
 
+## 13/12/2026 — Compartilhar, menu e início do desafio
+- Nova imagem de compartilhar (`share-card.js`, 1080×1920, formato vertical para Status/Stories): marca Fruit Break, medalha do resultado, placar com avatares, coroa para o vencedor, colocações no ranking e chamada para jogar. Reaproveita o desenho de blocos e frutas da abertura. Enviada em JPEG (bem mais leve que o PNG anterior).
+- Menu: Ranqueado, Treino e Instalar viram três cartões iguais na mesma linha (ícone + rótulo curto), o que devolve altura ao tabuleiro no celular.
+- Corrigido: clicar em Instalar trocava para o modo treino (o clique do modo valia para todos os botões do menu).
+- Corrigido: o botão flutuante de instalar continuava depois de fechar o resultado / ir para o próximo desafiante.
+- Início do desafio: o tabuleiro não aparece mais antes do embate (tela "Procurando desafiante…" cobre a busca) e a música do jogo só começa depois do embate. Embate ~2 s mais curto.
+
 ## 12/12/2026 — Revisão do carregamento e dos botões do menu
 - Tela de abertura saiu do iframe (`fruit-break-loading 2.html`) e virou `loader.js`, tocada em canvas direto no `index.html`. Sem `postMessage`, sem três timers de segurança competindo: o jogo espera uma única Promise (`fbReady`) e, se o loader falhar, um timer de 8 s libera tudo.
 - `sw.js`: a instalação não falha mais se um arquivo da lista estiver ausente; código (HTML/JS/CSS) usa rede primeiro, então atualizações chegam sem precisar subir o número do cache; pedidos de áudio com `Range` não passam pelo SW.

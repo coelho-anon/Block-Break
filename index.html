@@ -241,7 +241,8 @@ button:focus-visible{outline:3px solid #ffc800;outline-offset:3px}
 .share-preview-art{width:min(100%,330px);margin:0 auto;border-radius:15px;overflow:hidden;background:#09152d;box-shadow:0 10px 30px rgba(0,0,0,.35)}.share-preview-art img{display:block;width:100%;height:auto}
 .share-preview-status{text-align:center;color:#b9c9e2;font-size:12px;font-weight:700;margin:12px 0}
 .share-preview-actions{display:grid;grid-template-columns:1fr auto;gap:9px}.share-preview-actions button{font-size:14px;letter-spacing:0;padding:13px 12px;border-radius:13px}.share-preview-send{background:linear-gradient(135deg,#268eea,#3ac6ef);color:#fff;box-shadow:0 4px 0 #1764a9}.share-preview-cancel{width:auto;background:rgba(255,255,255,.12);color:#fff;box-shadow:none}
-@media(max-height:700px){.share-preview-panel{max-height:95dvh;padding:12px}.share-preview-art{width:min(100%,260px)}.share-preview-status{margin:7px 0}}
+@media(max-height:700px){.share-preview-panel{max-height:95dvh;padding:12px}.share-preview-art{width:auto;height:min(56dvh,620px);aspect-ratio:9/16;max-width:100%}
+.share-preview-art img{display:block;width:100%;height:100%;object-fit:cover}.share-preview-status{margin:7px 0}}
 
 /* ===== visual v4 ===== */
 #clash{position:fixed;inset:0;z-index:40;background:#0b1a3a;overflow:hidden;color:#fff;touch-action:manipulation;cursor:pointer}
@@ -314,60 +315,35 @@ button:focus-visible{outline:3px solid #ffc800;outline-offset:3px}
 #racePlayerLane.gold .raceFill{background:linear-gradient(90deg,#ffcf33,#fff1a1 48%,#ffb700)!important;box-shadow:0 0 8px #ffd43b,0 0 18px rgba(255,210,45,.95),inset 0 0 7px rgba(255,255,255,.9)!important}
 #racePlayerLane.gold{filter:drop-shadow(0 0 5px rgba(255,210,45,.85))}
 
-/* ===== Botões: Ranqueado · Treinamento · Instalar =====
-   Bloco único (antes eram ~30 regras sobrepostas, e `#modes button` vencia o estilo do botão de instalar).
-   Layout: 2 modos lado a lado + faixa de instalar embaixo. A largura do próprio #modes decide
-   se o modo fica horizontal (ícone ao lado do texto) ou vertical (ícone em cima) — sem cortar o texto. */
-#modes{position:relative;z-index:3;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:10px 8px;align-items:stretch;container-type:inline-size;transition:transform .5s cubic-bezier(.5,-.4,.6,1.4),opacity .4s}
-#modes button[data-m]{display:flex;align-items:center;gap:8px;min-width:0;min-height:62px;padding:8px;background:transparent;color:var(--tx);border:2px solid var(--track);border-radius:18px;box-shadow:0 4px 0 var(--track);font:inherit;font-size:13px;font-size:clamp(11.5px,3.5cqw,15px);letter-spacing:.2px;text-align:left;cursor:pointer;touch-action:manipulation;transition:transform .1s,box-shadow .1s,background .2s,border-color .2s}
-#modes button[data-m]>span:last-child{flex:1;min-width:0}
-#modes button[data-m] b{display:block;text-transform:uppercase;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#modes button[data-m] small{display:block;margin-top:1px;font-size:.8em;font-weight:800;letter-spacing:0;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#modes .ic{flex:none;width:34px;width:clamp(30px,8.5cqw,40px);aspect-ratio:1;border-radius:30%;background:var(--a);box-shadow:inset 0 -4px 0 var(--b);display:grid;place-items:center}
+/* ===== Botões do menu: Ranqueado · Treino · Instalar =====
+   Três cartões iguais na mesma linha: ícone grande + rótulo curto. Sem subtítulos, então nada briga por espaço
+   e o tabuleiro não perde altura. Se o app já estiver instalado, o botão some e os outros dois dividem a linha. */
+#modes{position:relative;z-index:3;width:100%;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;align-items:stretch;container-type:inline-size;transition:transform .5s cubic-bezier(.5,-.4,.6,1.4),opacity .4s}
+#modes button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:68px;padding:8px 4px 7px;background:transparent;color:var(--tx);border:2px solid var(--track);border-radius:18px;box-shadow:0 4px 0 var(--track);font:inherit;font-size:12px;font-size:clamp(10.5px,3.4cqw,13px);letter-spacing:.2px;text-align:center;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .1s,box-shadow .1s,background .2s,border-color .2s}
+#modes button>span:last-child{display:block;max-width:100%;min-width:0}
+#modes button b{display:block;text-transform:uppercase;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#modes .ic{flex:none;width:36px;width:clamp(30px,10.5cqw,40px);aspect-ratio:1;border-radius:30%;background:var(--a);box-shadow:inset 0 -4px 0 var(--b);display:grid;place-items:center}
 #modes .ic svg{width:62%;height:62%}
-#modes button[data-m]:active{transform:translateY(3px);box-shadow:0 1px 0 var(--track)}
-#modes button[data-m].on{border-color:#1cb0f6;background:rgba(28,176,246,.12);box-shadow:0 4px 0 #1899d6}
-#modes button[data-m].on:active{box-shadow:0 1px 0 #1899d6}
-#modes button[data-m].on b{color:#1cb0f6}
-@media (hover:hover){#modes button[data-m]:hover{border-color:#1cb0f6}}
+#modes button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--track)}
+#modes button.on{border-color:#1cb0f6;background:rgba(28,176,246,.12);box-shadow:0 4px 0 #1899d6}
+#modes button.on:active{box-shadow:0 1px 0 #1899d6}
+#modes button.on b{color:#1cb0f6}
+@media (hover:hover){#modes button:hover{border-color:#1cb0f6}}
 #modes button:focus-visible,#installBreakFruit:focus-visible{outline:3px solid #1cb0f6;outline-offset:3px}
-/* Telas muito estreitas: ícone em cima, texto embaixo (nada de "RAN…") */
-@media (max-width:899px){
-  @container (max-width:320px){
-    #modes button[data-m]{flex-direction:column;justify-content:center;gap:5px;padding:8px 4px;font-size:12px;text-align:center}
-    #modes button[data-m]>span:last-child{flex:none;width:100%}
-  }
-}
-/* Telas baixas (paisagem de celular etc.): botões mais compactos */
-@media (max-height:700px){
-  #modes{gap:8px}
-  #modes button[data-m]{min-height:54px}
-  #modes #installBreakFruitPersistent{min-height:40px;padding:4px 12px}
-  #modes #installBreakFruitPersistent .install-logo{height:22px}
-  #modes #installBreakFruitPersistent .install-action{padding:5px 10px}
-}
-/* Desktop: painel esquerdo com os botões empilhados */
-@media (min-width:900px){
-  #modes{grid-template-columns:1fr;gap:10px}
-  #modes button[data-m]{min-height:64px;padding:12px;font-size:15px}
-}
+@media (max-height:700px){#modes{gap:6px}#modes button{min-height:60px;gap:3px;padding:6px 4px 6px}}
+@media (min-width:900px){#modes button{min-height:76px;font-size:14px}}
 
-/* Instalar: faixa azul-marinho com a logo horizontal. Fixo (#installBreakFruit) ou no menu (#installBreakFruitPersistent). */
-#installBreakFruitPersistent,#installBreakFruit{position:relative;display:flex;align-items:center;justify-content:center;gap:12px;min-width:0;min-height:46px;margin:0;padding:6px 14px;border:1px solid rgba(120,160,255,.45);border-radius:15px;background:linear-gradient(150deg,#17285c,#202d76 55%,#111d4b);color:#fff;box-shadow:0 4px 0 #09143a,0 0 14px rgba(70,120,255,.25);overflow:hidden;isolation:isolate;cursor:pointer;touch-action:manipulation;font:900 11px Nunito,sans-serif;transition:transform .1s,box-shadow .1s}
-#installBreakFruitPersistent{grid-column:1/-1}
-#installBreakFruitPersistent .install-logo,#installBreakFruit .install-logo{display:block;height:26px;width:auto;max-width:60%;min-width:0;object-fit:contain;flex:0 1 auto}
-#installBreakFruitPersistent .install-action,#installBreakFruit .install-action{display:inline-flex;align-items:center;gap:6px;flex:none;padding:6px 11px;border-radius:999px;background:linear-gradient(180deg,#43d6ff,#1c9bf0);color:#06223f;font:900 11px Nunito,sans-serif;letter-spacing:1px;text-shadow:none;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
-#installBreakFruitPersistent .install-action svg,#installBreakFruit .install-action svg{width:14px;height:14px;flex:none}
-#installBreakFruitPersistent:active,#installBreakFruit:active{transform:translateY(3px);box-shadow:0 1px 0 #09143a}
-@media (hover:hover){#installBreakFruitPersistent:hover,#installBreakFruit:hover{border-color:rgba(160,195,255,.8)}}
-/* Versão que aparece sobre o resultado da partida */
-#installBreakFruit{position:fixed;left:0;right:0;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(340px,calc(100vw - 28px));min-height:52px;margin:0 auto;z-index:15}
+/* Faixa de instalar que aparece sobre o resultado da partida (some junto com a janela) */
+#installBreakFruit{position:fixed;left:0;right:0;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(340px,calc(100vw - 28px));min-height:52px;margin:0 auto;z-index:15;display:flex;align-items:center;justify-content:center;gap:12px;padding:6px 14px;border:1px solid rgba(120,160,255,.45);border-radius:15px;background:linear-gradient(150deg,#17285c,#202d76 55%,#111d4b);color:#fff;box-shadow:0 4px 0 #09143a,0 0 14px rgba(70,120,255,.25);overflow:hidden;isolation:isolate;cursor:pointer;touch-action:manipulation;font:900 11px Nunito,sans-serif;transition:transform .1s,box-shadow .1s}
+#installBreakFruit .install-logo{display:block;height:26px;width:auto;max-width:60%;min-width:0;object-fit:contain;flex:0 1 auto}
+#installBreakFruit .install-action{display:inline-flex;align-items:center;gap:6px;flex:none;padding:6px 11px;border-radius:999px;background:linear-gradient(180deg,#43d6ff,#1c9bf0);color:#06223f;font:900 11px Nunito,sans-serif;letter-spacing:1px;text-shadow:none;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
+#installBreakFruit .install-action svg{width:14px;height:14px;flex:none}
+#installBreakFruit:active{transform:translateY(3px);box-shadow:0 1px 0 #09143a}
 #installBreakFruit.show{animation:install-pop .35s cubic-bezier(.2,1.5,.4,1) both}
 @keyframes install-pop{from{opacity:0;translate:0 18px}to{opacity:1;translate:0 0}}
-/* Brilho que passa de vez em quando (some com "reduzir movimento") */
 @keyframes install-sheen{0%,62%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
 @media (prefers-reduced-motion:no-preference){
-  #installBreakFruitPersistent::after,#installBreakFruit::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(100deg,transparent 38%,rgba(255,255,255,.2) 50%,transparent 62%);animation:install-sheen 4.5s ease-in-out infinite}
+  #installBreakFruit::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(100deg,transparent 38%,rgba(255,255,255,.2) 50%,transparent 62%);animation:install-sheen 4.5s ease-in-out infinite}
 }
 /* Aviso "como instalar" (substitui o alert do navegador) */
 #installHelp{position:fixed;inset:0;z-index:30;display:grid;align-items:end;justify-items:center;padding:16px 16px max(16px,env(safe-area-inset-bottom));background:rgba(19,31,36,.55)}
@@ -377,6 +353,12 @@ button:focus-visible{outline:3px solid #ffc800;outline-offset:3px}
 #installHelp b{color:var(--tx)}
 #installHelp button{width:100%;padding:12px;border:0;border-radius:14px;background:#1cb0f6;color:#fff;box-shadow:0 4px 0 #1899d6;font:900 15px Nunito,sans-serif;letter-spacing:.5px;cursor:pointer}
 #installHelp button:active{transform:translateY(3px);box-shadow:0 1px 0 #1899d6}
+/* Tela "Procurando desafiante…": cobre o tabuleiro enquanto o rival é buscado, sem piscar o jogo */
+#searchVeil{position:fixed;inset:0;z-index:39;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:radial-gradient(circle at 50% 40%,#16305f,#0b1a3a 70%);color:#fff;font:900 16px Nunito,sans-serif;letter-spacing:.5px;text-align:center}
+#searchVeil.show{display:flex}
+#searchVeil i{width:44px;height:44px;border-radius:50%;border:5px solid rgba(255,255,255,.18);border-top-color:#43d6ff;animation:sv-spin .8s linear infinite}
+@keyframes sv-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#searchVeil i{animation-duration:2.4s}}
 body.install-prompt-open .ov{padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))}
 
 </style><style>
@@ -393,6 +375,7 @@ body.install-prompt-open .ov{padding-bottom:calc(108px + env(safe-area-inset-bot
 
 <div id="fb-loader" role="status" aria-label="Carregando Break Fruit"><canvas id="fb-c"></canvas></div>
 <script src="./loader.js"></script>
+<script src="./share-card.js" defer></script>
 <script>
 /* Abertura: um único ponto de controle.
    - window.__fbLoading  -> true enquanto a abertura roda (o áudio do jogo fica bloqueado).
@@ -406,12 +389,13 @@ window.fbReady=new Promise(resolve=>{
   setTimeout(end,8000);
 });
 </script>
+<div id="searchVeil" role="status" aria-live="polite"><i></i><span>Procurando desafiante…</span></div>
 <div id="app">
 <div id="top"><div id="score">0</div><button type="button" id="musicToggle" aria-label="Desativar música" title="Música ligada">♫</button><button type="button" id="sfxToggle" aria-label="Desativar efeitos sonoros" title="Efeitos sonoros ligados">♪</button><div class="bar" style="height:28px;flex:1"><div id="fire" style="height:100%;width:100%;border-radius:14px;background:#58cc02;transition:width .2s linear"></div><div id="ttxt" style="position:absolute;inset:0;display:grid;place-items:center;font-size:16px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.45)">0:30</div></div></div>
 <div class="bar" id="cbar"><div id="fill"></div><div id="ptxt">0/5</div></div>
 <div id="hudLeft"><div id="raceHud" aria-label="Desafio em tempo real"><div class="raceLane" id="racePlayerLane"><div class="raceFill" id="racePlayer"></div><span class="raceTag" id="racePlayerTag"><i>E</i><b>Eu · #—</b></span></div><div class="raceLane" id="raceRivalLane"><div class="raceFill" id="raceRival"></div><span class="raceTag" id="raceRivalTag"><i>R</i><b>Rival · #—</b></span></div></div><div id="comboHud"><span id="comboLabel">COMBO</span><div id="comboTrack"><div id="comboFill"></div></div></div></div><div id="bw"><div id="board"><div id="sp"></div><canvas id="c"></canvas></div></div>
 <div id="msg">Toque em 3 ou mais frutas iguais juntinhas.</div>
-<div id="modes"><button type="button" data-m="rank"><span class="ic" style="--a:#ffc800;--b:#e0a800"><svg viewBox="0 0 24 24" width="26" height="26" fill="#fff"><path d="M6 3h12v2h3v2.5A4.5 4.5 0 0 1 17 12a5.5 5.5 0 0 1-4 3.4V18h3v3H8v-3h3v-2.6A5.5 5.5 0 0 1 7 12a4.5 4.5 0 0 1-4-4.5V5h3zm0 4H5v.5A2.5 2.5 0 0 0 6.2 9.6 7 7 0 0 1 6 8zm12 0v1a7 7 0 0 1-.2 1.6A2.5 2.5 0 0 0 19 7.5V7z"/></svg></span><span><b>Ranqueado</b><small>30 segundos</small></span></button><button type="button" data-m="inf"><span class="ic" style="--a:#ce82ff;--b:#a560e8"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M12 12c-2-2.5-3.5-4-5.5-4a4 4 0 0 0 0 8c2 0 3.5-1.5 5.5-4s3.5-4 5.5-4a4 4 0 0 1 0 8c-2 0-3.5-1.5-5.5-4z"/></svg></span><span><b>Treinamento</b><small>sem tempo</small></span></button><button type="button" id="installBreakFruitPersistent" class="show" aria-label="Instalar Break Fruit"><img class="install-logo" src="./install-break-fruit.svg" alt="Break Fruit" decoding="async"><span class="install-action"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>INSTALAR</span></button></div>
+<div id="modes"><button type="button" data-m="rank" aria-label="Ranqueado: 30 segundos contra um desafiante" title="Ranqueado"><span class="ic" style="--a:#ffc800;--b:#e0a800"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M6 3h12v2h3v2.5A4.5 4.5 0 0 1 17 12a5.5 5.5 0 0 1-4 3.4V18h3v3H8v-3h3v-2.6A5.5 5.5 0 0 1 7 12a4.5 4.5 0 0 1-4-4.5V5h3zm0 4H5v.5A2.5 2.5 0 0 0 6.2 9.6 7 7 0 0 1 6 8zm12 0v1a7 7 0 0 1-.2 1.6A2.5 2.5 0 0 0 19 7.5V7z"/></svg></span><span><b>Ranqueado</b></span></button><button type="button" data-m="inf" aria-label="Treino: jogue sem tempo" title="Treino"><span class="ic" style="--a:#ce82ff;--b:#a560e8"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 12c-2-2.5-3.5-4-5.5-4a4 4 0 0 0 0 8c2 0 3.5-1.5 5.5-4s3.5-4 5.5-4a4 4 0 0 1 0 8c-2 0-3.5-1.5-5.5-4z"/></svg></span><span><b>Treino</b></span></button><button type="button" id="installBreakFruitPersistent" class="show" aria-label="Instalar o jogo no celular" title="Instalar"><span class="ic" style="--a:#3d7bff;--b:#2352c9"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg></span><span><b>Instalar</b></span></button></div>
 
 </div>
 
@@ -622,8 +606,8 @@ const uuid=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xx
 let playerId=ls('block-break-player-id');if(!playerId){playerId=uuid();ls('block-break-player-id',playerId)}
 let usedRivals=new Set(),lastRival='',matchId='',scoreEvents=[],lastSnapshot=-1,raceBusy=0,rematchName='',raceOpponent=null,raceRefreshAt=0,nextRivalDirection='any',lastChallengeScore=0;
 
-function start(m,deferCountdown=false){sfxFuryActive=false;lastClockTick=0;lastRivalLead=null;if(!window.__fbLoading)fadeMusic('huayno');lastAct=performance.now();noMoveAt=0;mode=m;over=0;ST={br:0,sp:0,big:0};matchId=m==='rank'?uuid():'';scoreEvents=m==='rank'?[{t:0,s:0}]:[];lastSnapshot=-1;raceOpponent=null;raceRefreshAt=0;window.raceMyRank='—';window.raceRivalRank='—';t0g=0;pts=0;tot=0;goal=15;fruitMeter=0;fire=0;streak=0;heat=0;CH=null;carry=0;O.forEach(o=>o.el.remove());O=[];
-document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));$('fill').style.transition='';
+function start(m,deferCountdown=false){sfxFuryActive=false;lastClockTick=0;lastRivalLead=null;if(!window.__fbLoading&&!deferCountdown)fadeMusic('huayno');lastAct=performance.now();noMoveAt=0;mode=m;over=0;ST={br:0,sp:0,big:0};matchId=m==='rank'?uuid():'';scoreEvents=m==='rank'?[{t:0,s:0}]:[];lastSnapshot=-1;raceOpponent=null;raceRefreshAt=0;window.raceMyRank='—';window.raceRivalRank='—';t0g=0;pts=0;tot=0;goal=15;fruitMeter=0;fire=0;streak=0;heat=0;CH=null;carry=0;O.forEach(o=>o.el.remove());O=[];
+document.querySelectorAll('#modes button[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===m));$('fill').style.transition='';
 cdEnd=m==='rank'&&!deferCountdown?performance.now()+3000:0;$('raceHud').classList.toggle('show',m==='rank');size();if(m==='rank'&&!deferCountdown)prepareRaceOpponent();$('racePlayer').style.width='0%';$('raceRival').style.width='0%';$('racePlayerTag').querySelector('b').textContent='Eu · #—';$('raceRivalTag').querySelector('b').textContent=rematchName?rematchName+' · #—':'Rival · #—';$('msg').innerHTML=m==='rank'?'Prepare-se!':'Treinamento livre. Sem pressa!';
 $('fill').style.width='0';$('ptxt').textContent='0/5';updateComboHud();g.forEach(col=>col.forEach(t=>{t.k=rk();t.pw=0;t.fp=0;t.sc=.3}));boardDirty=true;moveAvailable=false}
 
@@ -653,7 +637,7 @@ tm.push(setTimeout(()=>{const e='cubic-bezier(.3,1.4,.5,1)';
 rn.animate([{transform:Tf(0,-24)},{transform:Tf(0,rest.r)}],{duration:800,easing:e,fill:'forwards'});
 pn.animate([{transform:Tf(0,24)},{transform:Tf(0,rest.p)}],{duration:800,easing:e,fill:'forwards'});
 vs.animate([{transform:Tf(0,0,1)},{transform:Tf(0,0,.8)}],{duration:600,fill:'forwards'})},1900));
-tm.push(setTimeout(end,6500))}
+tm.push(setTimeout(end,4500))}
 function outcomeFx(el,won,tied){if(!el)return;playSfx(won?'win':tied?'combo':'loss',.84);if(won)el.classList.add('fx-win');else if(!tied)el.classList.add('fx-loss');const n=won?40:tied?0:26;
 for(let i=0;i<n;i++){const s=document.createElement('span');s.className=won?'cf':'rd';s.style.left=R()*100+'%';s.style.animationDuration=(won?1.6+R()*1.8:.7+R()*.6)+'s';s.style.animationDelay=R()*(won?1.2:1)+'s';if(won){s.style.background=['#ffc800','#58cc02','#1cb0f6','#ff4b4b','#ce82ff'][i%5];s.style.rotate=R()*360+'deg'}el.appendChild(s)}
 if(!tied){const em=document.createElement('div');em.className='fx-emoji'+(won?'':' sad');em.textContent=won?'🏆':'💔';el.insertBefore(em,el.firstChild)}
@@ -661,11 +645,14 @@ if(won){const f=document.createElement('div');f.className='fx-flash';document.bo
 let lastCmb=0;function updateComboHud(){const gl=Math.max(1,goal),p=Math.max(0,Math.min(1,fruitMeter/gl)),fill=$('comboFill'),hud=$('comboHud');if(!fill)return;fill.style.width=(p*100)+'%';fill.style.background='';$('comboTrack').style.setProperty('--n',gl);$('comboLabel').textContent='COMBO '+Math.min(fruitMeter,gl)+'/'+gl;hud.classList.toggle('hot',p>=.7);if(fruitMeter>lastCmb)hud.animate([{transform:'scale(1.04)'},{transform:'none'}],200);lastCmb=fruitMeter}
 async function beginRankChallenge(){
   const isRematch=!!rematchName;start('rank',true);const introToken=finTok;
-  $('ov').classList.remove('show');$('msg').textContent=isRematch?'Preparando revanche…':'Procurando próximo desafiante…';await prepareRaceOpponent();if(mode!=='rank'||introToken!==finTok)return;
-  if(isRematch){cdEnd=performance.now()+3000;$('msg').textContent='Prepare-se para a revanche!';return}
-  let introFinished=false;const beginCountdown=()=>{if(introFinished||mode!=='rank'||introToken!==finTok)return;introFinished=true;rkFix=null;cdEnd=performance.now()+3500;$('msg').textContent='Prepare-se!'};clashIntro(raceOpponent,beginCountdown);setTimeout(beginCountdown,8500);
+  const veil=$('searchVeil');veil.querySelector('span').textContent=isRematch?'Preparando revanche…':'Procurando desafiante…';veil.classList.add('show');
+  $('ov').classList.remove('show');$('msg').textContent=isRematch?'Preparando revanche…':'Procurando próximo desafiante…';
+  try{await prepareRaceOpponent()}finally{veil.classList.remove('show')}
+  if(mode!=='rank'||introToken!==finTok)return;
+  if(isRematch){fadeMusic('huayno');cdEnd=performance.now()+3000;$('msg').textContent='Prepare-se para a revanche!';return}
+  let introFinished=false;const beginCountdown=()=>{if(introFinished||mode!=='rank'||introToken!==finTok)return;introFinished=true;rkFix=null;cdEnd=performance.now()+3500;$('msg').textContent='Prepare-se!'};clashIntro(raceOpponent,beginCountdown);setTimeout(beginCountdown,6500);
  }
-document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>{rematchName='';if(b.dataset.m==='rank')beginRankChallenge();else start(b.dataset.m)});
+document.querySelectorAll('#modes button[data-m]').forEach(b=>b.onclick=()=>{rematchName='';if(b.dataset.m==='rank')beginRankChallenge();else start(b.dataset.m)});
 function charge(){playSfx('charge',.62);const cand=[];for(let r=ROWS-1;r>=ROWS-3;r--)for(let c=0;c<COLS;c++)if(!g[c][r].pw)cand.push(g[c][r]);const ts=[];for(let n=0;n<1&&cand.length;n++)ts.push(cand.splice(R()*Math.min(cand.length,COLS*1.5)|0,1)[0]);CH={ts,p:0,orbCount:0};carry=pts;pts=goal}
 function pos(t){const c=t.c;if(c==null||!g[c]||g[c].indexOf(t)<0)return null;return[c,t.y]}
 function orbs(k){if(!CH&&!O.length)return;const cr=cv.getBoundingClientRect(),br=CH?$('board').getBoundingClientRect():null;
@@ -868,35 +855,11 @@ top=null;renderList();try{top=await fetchTop(true,activeRankPeriod)}catch(e){con
 if(tok!==finTok)return;renderList();const me=$('me'),l=$('lst');if(me&&l)l.scrollTo({top:Math.max(0,me.offsetTop-l.clientHeight/2+me.offsetHeight/2),behavior:'smooth'});$('card').classList.add('auto-close-progress');setTimeout(()=>{if(!$('ov').classList.contains('show'))return;const x=$('card').querySelector('.xb');if(x){x.animate([{transform:'scale(1)'},{transform:'scale(.78)'},{transform:'scale(1)'}],{duration:220,easing:'ease-out'});setTimeout(()=>x.click(),120)}},4200)};
 const done=()=>{if(tok!==finTok)return;finTotal=total;const best=ls('frutinhas-best')||0;if(total>best)playSfx('record',.9);
 $('tt3').textContent=fmtPts(total);$('pill').textContent=fmtPts(total);$('rec').textContent=total>best?'Novo recorde! 🎉':'Seu recorde: '+fmtPts(best);$('nm').value=pname;if(mode==='rank'){const rival=raceOpponent,rivalScore=rival?(scoreAt(rival.score_events,30)||Number(rival.score)||0):0,won=!!rival&&total>rivalScore,tied=!!rival&&total===rivalScore;challengeWon=won;challengeTied=tied;challengeRivalName=rival?.nickname||'';lastChallengeScore=Number(total)||0;nextRivalDirection=won?'stronger':tied?'similar':'weaker';const outcome=document.createElement('section');outcome.id='challengeOutcome';outcome.className=rival?(tied?'neutral':won?'win':'loss'):'neutral';$('bgG').style.opacity=won?'.72':tied?'.28':'0';$('bgR').style.opacity=rival&&!won&&!tied?'.72':'0';const diff=Math.abs(total-rivalScore),diffText=!rival?'Sem comparação disponível.':tied?'Vocês terminaram empatados.':won?'Você venceu por '+fmtPts(diff)+' pontos.':'Faltaram '+fmtPts(diff)+' pontos para superar '+esc(rival.nickname||'o oponente')+'.';outcome.innerHTML='<div class="outcome-particles"></div><div class="outcome-glow"></div><h2>'+(rival?(won?'Vitória':tied?'Empate':'Derrota'):'Sem adversário')+'</h2><p class="outcome-scoreline">Você: <b>'+fmtPts(total)+'</b>　·　'+(rival?esc(rival.nickname||'Oponente')+': <b>'+fmtPts(rivalScore)+'</b>':'sem pontuação rival')+'</p><p class="outcome-difference">'+diffText+'</p>';const actions=document.createElement('div');actions.className='outcome-actions';actions.innerHTML='<button type="button" class="rematch" id="rematchNow">⚔ Próximo desafiante</button><button type="button" class="register-score" id="registerScore">Cravar no pódio!</button><button type="button" class="share-result" id="shareResult">↗ Compartilhar</button>';$('cnt').style.display='none';$('card').insertBefore(outcome,$('rk'));$('card').insertBefore(actions,$('rk'));outcomeFx(outcome,won,typeof tied!=='undefined'&&tied);$('rematchNow').onclick=async()=>{const btn=$('rematchNow');if(btn.disabled)return;btn.disabled=true;btn.textContent='Salvando recorde…';try{if(!pname)throw new Error('Defina seu nome antes de salvar a pontuação.');savedScore=await postScore(pname,total);racePersonalBest=Math.max(Number(racePersonalBest)||0,Number(savedScore)||0);ls('frutinhas-best',Math.max(ls('frutinhas-best')||0,savedScore));rankCache={};rankCacheAt={};rematchName='';pending=0;finTok++;$('ov').classList.remove('show');beginRankChallenge()}catch(err){console.error('Falha ao salvar recorde antes do próximo desafiante:',err);btn.disabled=false;btn.textContent='⚔ Próximo desafiante';let note=$('challengeSaveError');if(!note){note=document.createElement('p');note.id='challengeSaveError';note.style.cssText='color:#ffb4b4;font-weight:800;font-size:12px;margin:8px 0';btn.parentNode.appendChild(note)}note.textContent='Não consegui salvar seu novo recorde. Tente novamente: '+(err.message||'erro de conexão')}};$('shareResult').onclick=async()=>{
- const btn=$('shareResult'),shareText='🍓 Block Break\n'+(won?'🏆 Venci ':tied?'🤝 Empate com ':'🎮 Joguei contra ')+(rival?.nickname||'um desafiante')+'!\nMinha pontuação: '+fmtPts(total)+(rival?'\nPontuação do rival: '+fmtPts(rivalScore):'')+'\nJogue também: https://coelho-anon.github.io/Block-Break/';
- const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1350;const ctx=canvas.getContext('2d');
- const bg=ctx.createLinearGradient(0,0,1080,1350);bg.addColorStop(0,won?'#123f38':tied?'#263e62':'#49283e');bg.addColorStop(.55,'#172747');bg.addColorStop(1,'#09152d');ctx.fillStyle=bg;ctx.fillRect(0,0,1080,1350);
- const rr=(x,y,w,h,r,color)=>{ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()};
- // Decorative glow, confetti and diagonal accents
- const glow=ctx.createRadialGradient(540,330,30,540,330,620);glow.addColorStop(0,won?'rgba(255,211,83,.25)':'rgba(81,190,255,.22)');glow.addColorStop(1,'rgba(20,40,80,0)');ctx.fillStyle=glow;ctx.fillRect(0,0,1080,900);
- for(let i=0;i<34;i++){const x=(i*173+71)%1080,y=(i*293+43)%1350,r=5+(i%5)*3;ctx.fillStyle=['#ffcf55','#65d8ff','#ff7b91','#8ce6a0','#c6a1ff'][i%5];ctx.globalAlpha=.18+(i%4)*.08;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;
- ctx.save();ctx.translate(540,675);ctx.rotate(-.18);rr(-720,-12,1440,24,12,'rgba(255,255,255,.035)');ctx.restore();
- rr(42,42,996,1266,54,'rgba(255,255,255,.055)');ctx.strokeStyle='rgba(255,255,255,.16)';ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(42,42,996,1266,54);ctx.stroke();
- ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='900 58px system-ui';ctx.fillText('🍓  BLOCK BREAK',540,145);
- ctx.fillStyle='rgba(255,255,255,.62)';ctx.font='700 23px system-ui';ctx.letterSpacing='7px';ctx.fillText('DESAFIO RANQUEADO',540,205);ctx.letterSpacing='0px';
- const resultColor=won?'#ffdc67':tied?'#8bdcff':'#ff9bad';
- ctx.shadowColor=resultColor;ctx.shadowBlur=32;ctx.fillStyle=resultColor;ctx.font='1000 112px system-ui';ctx.fillText(won?'VITÓRIA':tied?'EMPATE':'FIM DE JOGO',540,365);ctx.shadowBlur=0;
- ctx.font='62px system-ui';ctx.fillText(won?'🏆':tied?'🤝':'🍉',540,455);
- // Versus cards
- rr(92,535,414,330,34,'rgba(37,133,207,.24)');rr(574,535,414,330,34,'rgba(224,76,104,.20)');
- ctx.strokeStyle='rgba(116,206,255,.5)';ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(92,535,414,330,34);ctx.stroke();ctx.strokeStyle='rgba(255,132,151,.42)';ctx.beginPath();ctx.roundRect(574,535,414,330,34);ctx.stroke();
- ctx.fillStyle='#fff';ctx.font='800 34px system-ui';ctx.fillText((pname||'VOCÊ').slice(0,18),299,615);ctx.fillText((rival?.nickname||'DESAFIANTE').slice(0,18),781,615);
- ctx.font='900 90px system-ui';ctx.fillStyle='#8bdcff';ctx.fillText(fmtPts(total),299,755);ctx.fillStyle='#ff9bad';ctx.fillText(rival?fmtPts(rivalScore):'—',781,755);
- ctx.fillStyle='rgba(255,255,255,.65)';ctx.font='700 23px system-ui';ctx.fillText('SUA PONTUAÇÃO',299,810);ctx.fillText('OPONENTE',781,810);
- rr(492,665,96,72,36,'#f6c94c');ctx.fillStyle='#29334c';ctx.font='1000 31px system-ui';ctx.fillText('VS',540,712);
- // Result detail and call to action
- rr(112,925,856,125,28,'rgba(255,255,255,.09)');ctx.fillStyle='#fff';ctx.font='800 34px system-ui';ctx.fillText(rival?(won?'VOCÊ VENCEU O DESAFIO':tied?'EMPATE NO PLACAR':'DESAFIO CONCLUÍDO'):'SEU RESULTADO',540,978);
- ctx.fillStyle='rgba(255,255,255,.78)';ctx.font='600 27px system-ui';ctx.fillText(rival?(tied?'Pontuação igual':(won?'Vantagem de ':'Diferença de ')+fmtPts(Math.abs(total-rivalScore))+' pontos'):'Continue jogando para entrar no ranking',540,1022);
- const ctaGrad=ctx.createLinearGradient(112,1100,968,1216);ctaGrad.addColorStop(0,'#278eec');ctaGrad.addColorStop(1,'#35c5ed');rr(112,1100,856,116,30,ctaGrad);ctx.fillStyle='#fff';ctx.font='900 30px system-ui';ctx.fillText('JOGUE TAMBÉM  •  ENTRE NO RANKING',540,1150);
- ctx.font='700 25px system-ui';ctx.fillText('coelho-anon.github.io/Block-Break',540,1190);
- try{
-  const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('Não foi possível gerar a imagem')),'image/png'));
-  const file=new File([blob],'block-break-resultado.png',{type:'image/png'}),previewUrl=URL.createObjectURL(blob);
+ const btn=$('shareResult'),shareText='🍓 Fruit Break\n'+(won?'🏆 Venci ':tied?'🤝 Empate com ':'🎮 Joguei contra ')+(rival?.nickname||'um desafiante')+'!\nMinha pontuação: '+fmtPts(total)+(rival?'\nPontuação do rival: '+fmtPts(rivalScore):'')+'\nJogue também: https://coelho-anon.github.io/Block-Break/';
+  try{
+  const fmtD=Math.abs(total-rivalScore),subtitle=!rival?'Sem comparação disponível.':tied?'Vocês terminaram empatados.':won?'Você venceu por '+fmtPts(fmtD)+' pontos.':'Faltaram '+fmtPts(fmtD)+' pontos para superar '+(rival.nickname||'o oponente')+'.';
+  const blob=await window.FruitBreakShareCard.render({won,tied,hasRival:!!rival,myName:pname||'VOCÊ',rivalName:rival?.nickname||'DESAFIANTE',myScore:fmtPts(total),rivalScore:rival?fmtPts(rivalScore):'—',myRank:String(window.raceMyRank||''),rivalRank:String(window.raceRivalRank||''),subtitle,url:'coelho-anon.github.io/Block-Break'});
+  const file=new File([blob],'fruit-break-resultado.jpg',{type:'image/jpeg'}),previewUrl=URL.createObjectURL(blob);
   const old=document.getElementById('sharePreviewModal');if(old){old.querySelector('img')?.removeAttribute('src');old.remove()}
   const modal=document.createElement('div');modal.id='sharePreviewModal';modal.className='share-preview-modal';modal.innerHTML='<div class="share-preview-panel" role="dialog" aria-modal="true" aria-labelledby="sharePreviewTitle"><div class="share-preview-head"><div><strong id="sharePreviewTitle">Sua conquista está pronta!</strong><small>Prévia da imagem que será compartilhada</small></div><button type="button" class="share-preview-close" aria-label="Fechar">×</button></div><div class="share-preview-art"><img alt="Prévia do resultado do Block Break"></div><p class="share-preview-status" aria-live="polite">Confira a imagem antes de enviar.</p><div class="share-preview-actions"><button type="button" class="share-preview-send">↗ Compartilhar imagem</button><button type="button" class="share-preview-cancel">Fechar</button></div></div>';
   document.body.appendChild(modal);modal.querySelector('img').src=previewUrl;
@@ -908,10 +871,10 @@ $('tt3').textContent=fmtPts(total);$('pill').textContent=fmtPts(total);$('rec').
    const send=modal.querySelector('.share-preview-send'),status=modal.querySelector('.share-preview-status');send.disabled=true;send.textContent='Preparando…';
    try{
     if(navigator.canShare?.({files:[file]})&&navigator.share){
-     await navigator.share({title:'Block Break — '+(won?'Vitória':tied?'Empate':'Resultado'),text:shareText,files:[file]});
+     await navigator.share({text:shareText,files:[file]});
      closePreview();
     }else{
-     const downloadUrl=URL.createObjectURL(blob),a=document.createElement('a');a.href=downloadUrl;a.download='block-break-resultado.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(downloadUrl),2000);
+     const downloadUrl=URL.createObjectURL(blob),a=document.createElement('a');a.href=downloadUrl;a.download='fruit-break-resultado.jpg';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(downloadUrl),2000);
      status.textContent='Imagem salva! Você já pode anexá-la em qualquer aplicativo.';send.textContent='✓ Imagem salva';send.disabled=false;
     }
    }catch(e){
@@ -930,5 +893,6 @@ const step=()=>{if(tok!==finTok)return;if(i>=rows.length){setTimeout(done,550);r
 const tick=()=>{if(tok!==finTok)return;const p=Math.min(1,(performance.now()-t1)/600),v=Math.round(r[3]*p);el.lastChild.textContent='+'+fmtPts(v);$('tt2').textContent=fmtPts(total+v);if(p<1)requestAnimationFrame(tick);else{total+=r[3];$('tt2').animate([{transform:'scale(1.3)'},{transform:'scale(1)'}],250);i++;setTimeout(step,250)}};setTimeout(tick,200)};
 step()}
 
-size();init();if(pname){window.fbReady.then(()=>beginRankChallenge())}else{start('inf');askName()}addEventListener('resize',size,{passive:true});new ResizeObserver(size).observe($('bw'));requestAnimationFrame(loop);
+size();init();new MutationObserver(()=>{if(!$('ov').classList.contains('show')){document.getElementById('installBreakFruit')?.remove();document.body.classList.remove('install-prompt-open')}}).observe($('ov'),{attributes:true,attributeFilter:['class']});
+if(pname){window.fbReady.then(()=>beginRankChallenge())}else{start('inf');askName()}addEventListener('resize',size,{passive:true});new ResizeObserver(size).observe($('bw'));requestAnimationFrame(loop);
 </script></body></html>
