@@ -20,7 +20,7 @@ where scores.id = ranked.id
 -- O código atual salva por consulta + PATCH/INSERT, mas a constraint também
 -- protege contra duplicações concorrentes e permite futuros upserts.
 drop index if exists public.block_break_leaderboard_player_unique;
-do $
+do $$
 begin
   if not exists (
     select 1
@@ -31,7 +31,7 @@ begin
     alter table public.block_break_leaderboard
       add constraint block_break_leaderboard_player_unique unique (player_id);
   end if;
-end $;
+end $$;
 
 -- O cliente pode atualizar o registro existente para refletir o nome atual
 -- e substituir a pontuação somente quando for melhor (regra aplicada pelo jogo).

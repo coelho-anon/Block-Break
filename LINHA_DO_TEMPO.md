@@ -1,5 +1,13 @@
 # Linha do tempo — Block Break
 
+## 14/12/2026 — Ranking seguro e tela de ranking nova
+- **Segurança:** antes, qualquer pessoa podia alterar nome/pontuação de outros jogadores e inserir recordes absurdos direto na tabela. Agora a tabela está fechada e toda gravação passa por `bb_submit_score` (valida dono por chave secreta do aparelho, nome, teto de 150.000 pontos, coerência dos eventos, 1 envio a cada 20 s e a regra "só substitui se for maior"). `player_id` e chave deixam de ser públicos. Passo a passo em `INSTRUCOES_SUPABASE.md`.
+- **Migration corrigida:** `20261213000001_one_score_per_player.sql` tinha `do $` / `end $;` (erro de sintaxe); agora `$$`.
+- **Tela de ranking nova** (`ranking.js`): botão 🏆 no topo, posição exata do jogador (antes só aparecia se estivesse no top 50), pódio, top 100, "perto de você" quando fora do top, meta para a próxima posição, barra fixa com a sua linha, troca de nome e atualização manual.
+- **Resultado da partida simplificado:** o recorde é salvo sozinho (sem "cravar no pódio", sem aviso de descarte, sem fechamento automático por timer). Se faltar internet, a partida fica guardada e é reenviada.
+- Removidos os filtros diário/semanal (mostravam só o melhor de cada jogador, o que não representa um ranking por período) e a consulta de 1000 linhas a cada 15 s durante a partida.
+- Rival escolhido por função no servidor (24 candidatos próximos da sua pontuação, já com a posição de cada um).
+
 ## 13/12/2026 — Compartilhar, menu e início do desafio
 - Nova imagem de compartilhar (`share-card.js`, 1080×1920, formato vertical para Status/Stories): marca Fruit Break, medalha do resultado, placar com avatares, coroa para o vencedor, colocações no ranking e chamada para jogar. Reaproveita o desenho de blocos e frutas da abertura. Enviada em JPEG (bem mais leve que o PNG anterior).
 - Menu: Ranqueado, Treino e Instalar viram três cartões iguais na mesma linha (ícone + rótulo curto), o que devolve altura ao tabuleiro no celular.

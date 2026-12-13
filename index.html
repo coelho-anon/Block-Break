@@ -88,7 +88,6 @@ button:focus-visible{outline:3px solid #ffc800;outline-offset:3px}
 .ov.show{display:grid}.challenge-result-overlay{position:fixed;inset:0;z-index:12;display:grid;place-items:center;padding:16px;background:rgba(19,31,36,.68);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}.challenge-result-card{width:min(390px,100%);padding:22px 18px;border-radius:24px;background:var(--bg);border:2px solid var(--track);box-shadow:0 7px 0 var(--track);text-align:center}.challenge-result-card h2{margin:0 0 8px;font-size:24px}.challenge-result-card p{margin:0 0 14px;color:var(--mut);font-weight:800}.challenge-result-card .challenge-result{font-size:18px;font-weight:900;margin:12px 0}.challenge-result-card button{width:100%;margin-top:12px}
 #cf{z-index:9}
 .card{position:relative;width:100%;max-width:380px;max-height:var(--ch);display:flex;flex-direction:column;overflow:hidden;background:var(--bg);border:2px solid var(--track);border-radius:24px;box-shadow:0 6px 0 var(--track);padding:clamp(14px,3vh,22px);text-align:center}
-.card.p2{height:min(640px,var(--ch))}
 .card h2{margin:0 0 4px;font-size:clamp(20px,4vh,26px);padding:0 30px}
 .card p{margin:0 0 clamp(6px,1.4vh,12px);color:var(--mut);font-weight:800}
 .xb{position:absolute;right:10px;top:10px;width:38px;height:38px;padding:0;border-radius:50%;background:var(--track);color:var(--tx);box-shadow:none;display:grid;place-items:center;z-index:3;letter-spacing:0}
@@ -107,54 +106,6 @@ button:focus-visible{outline:3px solid #ffc800;outline-offset:3px}
 .bd{background:#ff4b4b;color:#fff;box-shadow:0 5px 0 #d92b2b}
 #cfc{max-width:330px}
 
-/* Tela de ranking: resumo + registro fixos, lista com rolagem (sem barra) */
-#rk{display:none;flex-direction:column;flex:1;min-height:0}
-.card.p2 #cnt{display:none}
-.card.p2 #rk{display:flex;animation:up .35s cubic-bezier(.3,1.4,.5,1)}
-@keyframes up{from{opacity:0;transform:translateY(14px)}}
-.fix{flex:none;transition:padding .25s ease}
-.sum{max-height:130px;overflow:hidden;padding:0 34px;transition:max-height .28s ease,opacity .2s ease}
-.sl{font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:1px}
-.tot2{font-size:clamp(30px,7vh,44px);line-height:1.1;color:#ffc800;text-shadow:0 3px 0 #e0a800}
-.rec{font-size:14px;color:var(--mut);margin-bottom:8px}
-.reg{border:2px solid #1cb0f6;background:rgba(28,176,246,.1);border-radius:18px;padding:10px 12px;transition:padding .25s ease}
-.rt{font-size:15px;margin-bottom:2px;max-height:30px;overflow:hidden;transition:max-height .25s ease,opacity .2s ease,margin .25s ease}
-.rr{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.rr input{flex:1 1 100%;margin:0;min-width:0}
-.rr button{flex:1 1 100%;padding:13px}
-.pill{display:none;flex:none;font-size:15px;color:#e0a800;background:rgba(255,200,0,.18);border-radius:12px;padding:7px 10px;font-variant-numeric:tabular-nums}
-.reg .err{min-height:16px;margin:4px 0 0}
-#rk.cmp .sum{max-height:0;opacity:0}
-#rk.cmp .rt{max-height:0;opacity:0;margin:0}
-#rk.cmp .fix{padding-right:46px;transition:padding .25s ease}
-#rk.cmp .reg{padding:7px 8px}
-#rk.cmp .pill{padding:7px 8px}
-#rk.cmp .pill{display:block}
-#rk.cmp .rr{flex-wrap:nowrap}
-#rk.cmp .rr input{flex:1 1 0;padding:8px;font-size:16px}
-#rk.cmp .rr button{flex:none;width:auto;padding:10px 14px;font-size:15px}
-#rk.cmp .x{display:none}
-#rk.cmp .err:empty{display:none}
-#rk.nt *{transition:none!important}
-.okt{flex:1;text-align:left;color:#58cc02;font-size:14px;min-width:0}
-.rh{flex:none;text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--mut);margin:10px 4px 2px}
-.listw{position:relative;flex:1;min-height:0}
-.list{position:relative;height:100%;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;text-align:left;padding-bottom:4px}
-.lr{display:flex;align-items:center;gap:10px;padding:8px 8px;border-bottom:2px solid var(--track);font-size:15px;border-radius:12px}
-.lr .ps{flex:none;width:2em;text-align:center;color:var(--mut)}
-.lr .nn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lr .sc{flex:none;color:#58cc02;font-variant-numeric:tabular-nums}
-.lr.me{background:rgba(255,200,0,.2);border-color:transparent}
-.lr.gh{border:2px dashed #1cb0f6;background:rgba(28,176,246,.1)}
-.lr.gh .sc{color:#1cb0f6}
-.emp{padding:22px 8px;text-align:center;color:var(--mut);font-weight:800}
-.shade{position:absolute;left:0;right:0;pointer-events:none;opacity:0;transition:opacity .2s}
-.shade.t{top:0;height:30px;background:linear-gradient(to bottom,var(--shade),transparent);border-radius:12px 12px 0 0}
-.shade.t.on{opacity:.8}
-.shade.b{bottom:0;height:62px;background:linear-gradient(to top,var(--shade),transparent);display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;border-radius:0 0 12px 12px}
-.shade.b.on{opacity:1}
-.dn{width:34px;height:34px;padding:0;border-radius:50%;display:grid;place-items:center;background:#1cb0f6;color:#fff;box-shadow:0 3px 0 #1899d6;pointer-events:none;animation:bob 1.1s ease-in-out infinite}
-.shade.b.on .dn{pointer-events:auto}
 @keyframes bob{50%{transform:translateY(4px)}}
 
 /* Janelas em telas baixas (celular na horizontal) */
@@ -189,7 +140,6 @@ button:focus-visible{outline:3px solid #ffc800;outline-offset:3px}
 .outcome-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:0 0 12px}
 .outcome-actions button{font-size:14px;letter-spacing:0;padding:12px 8px}
 .outcome-actions .rematch{background:linear-gradient(135deg,#238dff,#65c8ff);color:#fff;box-shadow:0 5px 0 #176fc2}
-.outcome-actions .register-score{background:linear-gradient(135deg,#58cc02,#a4e635);color:#173d09;box-shadow:0 5px 0 #329b00}
 @media(max-width:360px){.outcome-actions{grid-template-columns:1fr}}
 /* Desktop: HUD inteiro à esquerda e apenas o tabuleiro à direita */
 @media (min-width:900px){
@@ -226,9 +176,7 @@ button:focus-visible{outline:3px solid #ffc800;outline-offset:3px}
 .challenge-intro-card.clash-shake{animation:arena-shake .48s ease-in-out}
 @keyframes arena-shake{0%,100%{transform:translate(0)}15%{transform:translate(-7px,2px) rotate(-.6deg)}30%{transform:translate(7px,-2px) rotate(.6deg)}45%{transform:translate(-5px,1px)}60%{transform:translate(5px,-1px)}75%{transform:translate(-2px)}}
 .intro-timer{height:3px;width:100%;overflow:hidden;border-radius:4px;background:rgba(255,255,255,.2);margin:12px 0 0}.intro-timer i{display:block;width:0;height:100%;background:linear-gradient(90deg,#7ce8ff,#fff0a8,#ffcf52);box-shadow:0 0 9px #ffe18a;animation:intro-countdown 1.9s linear forwards}@keyframes intro-countdown{to{width:100%}}
-.card.auto-close-progress:before{content:"";position:absolute;left:0;top:28px;width:0;height:2px;z-index:8;background:linear-gradient(90deg,#42c7ff,#fff,#42c7ff);box-shadow:0 0 9px #42c7ff;animation:auto-close-line 4.2s linear forwards}@keyframes auto-close-line{to{width:calc(100% - 29px)}}
 .outcome-actions .rematch{background:linear-gradient(135deg,#ffd45a,#e89b16 55%,#ffe9a3);color:#513000;box-shadow:0 5px 0 #a96b08}
-.outcome-actions .register-score{background:linear-gradient(135deg,#168be8,#63c9ff);color:#fff;box-shadow:0 5px 0 #1267b4}
  .outcome-actions .share-result{grid-column:1/-1;background:linear-gradient(135deg,#7357d9,#a58bff);color:#fff;box-shadow:0 5px 0 #5140a6}
 
 
@@ -359,6 +307,22 @@ button:focus-visible{outline:3px solid #ffc800;outline-offset:3px}
 #searchVeil i{width:44px;height:44px;border-radius:50%;border:5px solid rgba(255,255,255,.18);border-top-color:#43d6ff;animation:sv-spin .8s linear infinite}
 @keyframes sv-spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){#searchVeil i{animation-duration:2.4s}}
+/* Resultado da partida: recorde salvo automaticamente + ações */
+#res{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.res-status{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:10px 12px;border-radius:16px;background:var(--track);text-align:left;font-size:14px;font-weight:800;line-height:1.3;color:var(--mut)}
+.res-status .ic{flex:none;font-size:22px}
+.res-status .tx{flex:1;min-width:0;color:var(--tx)}
+.res-status b{color:var(--tx)}
+.res-status.ok{background:rgba(88,204,2,.14);box-shadow:inset 0 0 0 2px rgba(88,204,2,.45)}
+.res-status.err{background:rgba(255,75,75,.12);box-shadow:inset 0 0 0 2px rgba(255,75,75,.4)}
+.res-status button{flex:none;width:auto;padding:8px 12px;font-size:13px;letter-spacing:0;box-shadow:none;background:#1cb0f6;color:#fff;border:0;border-radius:12px;cursor:pointer}
+.outcome-actions .view-rank{background:linear-gradient(135deg,#168be8,#63c9ff);color:#fff;box-shadow:0 5px 0 #1267b4}
+/* Botão do ranking no topo, ao lado do som */
+#rankBtn{flex:none;width:36px;height:36px;border:0;border-radius:12px;background:#fff3c4;color:#b87a00;display:grid;place-items:center;box-shadow:0 3px 0 #ecd58a;padding:0;cursor:pointer;touch-action:manipulation}
+#rankBtn svg{width:20px;height:20px}
+#rankBtn:active{transform:scale(.94)}
+#rankBtn:focus-visible{outline:3px solid #1cb0f6;outline-offset:2px}
+@keyframes rk-nope{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 body.install-prompt-open .ov{padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))}
 
 </style><style>
@@ -375,6 +339,7 @@ body.install-prompt-open .ov{padding-bottom:calc(108px + env(safe-area-inset-bot
 
 <div id="fb-loader" role="status" aria-label="Carregando Break Fruit"><canvas id="fb-c"></canvas></div>
 <script src="./loader.js"></script>
+<script src="./ranking.js"></script>
 <script src="./share-card.js" defer></script>
 <script>
 /* Abertura: um único ponto de controle.
@@ -391,7 +356,7 @@ window.fbReady=new Promise(resolve=>{
 </script>
 <div id="searchVeil" role="status" aria-live="polite"><i></i><span>Procurando desafiante…</span></div>
 <div id="app">
-<div id="top"><div id="score">0</div><button type="button" id="musicToggle" aria-label="Desativar música" title="Música ligada">♫</button><button type="button" id="sfxToggle" aria-label="Desativar efeitos sonoros" title="Efeitos sonoros ligados">♪</button><div class="bar" style="height:28px;flex:1"><div id="fire" style="height:100%;width:100%;border-radius:14px;background:#58cc02;transition:width .2s linear"></div><div id="ttxt" style="position:absolute;inset:0;display:grid;place-items:center;font-size:16px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.45)">0:30</div></div></div>
+<div id="top"><div id="score">0</div><button type="button" id="musicToggle" aria-label="Desativar música" title="Música ligada">♫</button><button type="button" id="sfxToggle" aria-label="Desativar efeitos sonoros" title="Efeitos sonoros ligados">♪</button><button type="button" id="rankBtn" aria-label="Ver ranking" title="Ranking"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3h12v2h3v2.5A4.5 4.5 0 0 1 17 12a5.5 5.5 0 0 1-4 3.4V18h3v3H8v-3h3v-2.6A5.5 5.5 0 0 1 7 12a4.5 4.5 0 0 1-4-4.5V5h3zm0 4H5v.5A2.5 2.5 0 0 0 6.2 9.6 7 7 0 0 1 6 8zm12 0v1a7 7 0 0 1-.2 1.6A2.5 2.5 0 0 0 19 7.5V7z"/></svg></button><div class="bar" style="height:28px;flex:1"><div id="fire" style="height:100%;width:100%;border-radius:14px;background:#58cc02;transition:width .2s linear"></div><div id="ttxt" style="position:absolute;inset:0;display:grid;place-items:center;font-size:16px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.45)">0:30</div></div></div>
 <div class="bar" id="cbar"><div id="fill"></div><div id="ptxt">0/5</div></div>
 <div id="hudLeft"><div id="raceHud" aria-label="Desafio em tempo real"><div class="raceLane" id="racePlayerLane"><div class="raceFill" id="racePlayer"></div><span class="raceTag" id="racePlayerTag"><i>E</i><b>Eu · #—</b></span></div><div class="raceLane" id="raceRivalLane"><div class="raceFill" id="raceRival"></div><span class="raceTag" id="raceRivalTag"><i>R</i><b>Rival · #—</b></span></div></div><div id="comboHud"><span id="comboLabel">COMBO</span><div id="comboTrack"><div id="comboFill"></div></div></div></div><div id="bw"><div id="board"><div id="sp"></div><canvas id="c"></canvas></div></div>
 <div id="msg">Toque em 3 ou mais frutas iguais juntinhas.</div>
@@ -663,7 +628,7 @@ O=O.filter(o=>{o.p+=.05*k;const q=pos(o.t);if(!q||o.p>=1){o.el.remove();return 0
 const ex=cr.left+M+q[0]*S+S/2,ey=cr.top+M+q[1]*S+S*.6,e=o.p*o.p,mx=(o.sx+ex)/2+o.bx,my=(o.sy+ey)/2;
 o.el.style.opacity=1-o.p*.3;o.el.style.transform=`translate(${(1-e)*(1-e)*o.sx+2*(1-e)*e*mx+e*e*ex}px,${(1-e)*(1-e)*o.sy+2*(1-e)*e*my+e*e*ey}px) scale(${1-o.p*.5})`;return 1})}
 function hud(now){if(now-lastHudAt<50)return;lastHudAt=now;const f=$('fire'),tt=$('ttxt'),cd=$('cd');if(hudScore!==tot){hudScore=tot;$('score').textContent=fmtPts(tot);}
-if(mode==='rank'&&t0g&&!over){updateRaceVisual();if(now-raceRefreshAt>15000){raceRefreshAt=now;updateRace().catch(()=>{})}}
+if(mode==='rank'&&t0g&&!over)updateRaceVisual();
 if(mode==='rank'){f.style.filter=now<fire?'saturate(1.8) brightness(1.2)':'';let txt='';if(cdEnd){if(now<cdEnd)txt=String(Math.ceil((cdEnd-now)/1000));else{if(!t0g){t0g=cdEnd;$('modes').classList.add('hide');$('msg').textContent='Vai!'}if(now<cdEnd+700)txt='VAI!'}}
 if(cd.textContent!==txt){cd.textContent=txt;if(txt==='VAI!')playSfx('go',.82);else if(txt)playSfx('count',.5);if(txt)cd.animate([{transform:'scale(1.8)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:300,easing:'cubic-bezier(.3,1.6,.5,1)'})}
 const tl=t0g?Math.max(0,30000-(now-t0g)):30000,sc=Math.ceil(tl/1000);if(tl>0)fadeMusic('huayno');else stopGameMusic();const urgent=tl<=8000&&tl>0;f.classList.toggle('urgent',urgent);if(urgent&&now-lastClockTick>=500){playClockTick();lastClockTick=now}else if(!urgent)lastClockTick=0;f.style.width=tl/300+'%';f.style.backgroundColor=urgent?'#f0183d':'#58cc02';$('bgG').style.opacity=tl<8000?0:1;$('bgR').style.opacity=tl<8000?1:0;tt.textContent=now<fire?'FÚRIA':'0:'+String(sc).padStart(2,'0');if(now<fire&&!sfxFuryActive){sfxFuryActive=true;playSfx('fury',.62)}else if(now>=fire)sfxFuryActive=false;if(sc!==lastSc){lastSc=sc;if(t0g&&tl<8000&&tl>0){/* tique-taque carregado do pacote de sons */tt.parentNode.animate([{transform:'scale(1.08)'},{transform:'scale(1)'}],250)}}
@@ -734,7 +699,7 @@ function okName(s){s=s.trim();if(s.length<2||s.length>12)return 'Use de 2 a 12 c
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 let pname='';try{pname=localStorage.getItem('frutinhas-name')||'';localStorage.removeItem('frutinhas-best')}catch(e){}
-let pending=0,sending=0,finTok=0,finTotal=0,rkFix=null,dnDown=0,cfDown=0;
+let finTok=0,rkFix=null,dnDown=0,cfDown=0;
 const fmt=n=>Number(n||0).toLocaleString('pt-BR'),fmtPts=n=>fmt(Math.round(Number(n||0))),small=()=>matchMedia('(max-height:520px)').matches;
 const XSVG='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 function showCard(h,cls){const cd=$('card');rkFix=null;cd.className='card'+(cls?' '+cls:'');cd.innerHTML=h;const b=document.createElement('button');b.type='button';b.className='xb';b.setAttribute('aria-label','Fechar janela');b.innerHTML=XSVG;b.onclick=requestClose;cd.prepend(b);$('ov').classList.add('show');document.getElementById('installBreakFruit')?.remove();document.body.classList.remove('install-prompt-open');if(h.includes('id="cnt"')&&window.breakFruitInstallAvailable){const ib=document.createElement('button');ib.type='button';ib.id='installBreakFruit';ib.setAttribute('aria-label','Instalar Break Fruit');ib.innerHTML='<img class="install-logo" src="./install-break-fruit.svg" alt="Break Fruit" decoding="async"><span class="install-action"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>INSTALAR</span>';ib.classList.add('show');ib.addEventListener('click',installBreakFruitApp);document.body.classList.add('install-prompt-open');document.body.appendChild(ib)}cd.animate([{transform:'scale(.7)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:350,easing:'cubic-bezier(.3,1.6,.5,1)'})}
@@ -743,11 +708,7 @@ function hideCard(){hideConfirm();$('ov').classList.remove('show');document.getE
 if(mode==='rank'){over=0;beginRankChallenge()}
 }
 
-function askDiscard(){const n=finTotal?`Você ainda não registrou <b>${fmtPts(finTotal)}</b> pontos no ranking.`:'Você ainda não registrou sua pontuação no ranking.';
-$('cfc').innerHTML=`<h2>Descartar pontuação?</h2><p>${n} Se fechar agora, ela será perdida.</p><div class="btns"><button type="button" class="bs" id="cfn">Voltar</button><button type="button" class="bd" id="cfy">Descartar</button></div>`;
-$('cfn').onclick=hideConfirm;$('cfy').onclick=discard;$('cf').classList.add('show');$('cfc').animate([{transform:'scale(.8)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:260,easing:'cubic-bezier(.3,1.6,.5,1)'});$('cfn').focus()}
-function discard(){pending=0;finTok++;tot=0;ST={br:0,sp:0,big:0};hideCard();$('msg').textContent='Pontuação descartada. Escolha um modo!'}
-function requestClose(){if(sending)return;if($('cf').classList.contains('show')){hideConfirm();return}if(!$('ov').classList.contains('show'))return;if(pending)askDiscard();else hideCard()}
+function requestClose(){if($('cf').classList.contains('show')){hideConfirm();return}if(!$('ov').classList.contains('show'))return;hideCard()}
 $('ov').addEventListener('pointerdown',e=>{dnDown=e.target===$('ov')});
 $('ov').addEventListener('click',e=>{if(e.target===$('ov')&&dnDown)requestClose();dnDown=0});
 $('cf').addEventListener('pointerdown',e=>{cfDown=e.target===$('cf')});
@@ -755,61 +716,38 @@ $('cf').addEventListener('click',e=>{if(e.target===$('cf')&&cfDown)hideConfirm()
 addEventListener('keydown',e=>{if(e.key==='Escape')requestClose()});
 function saveName(v){const e=okName(v);if(e){$('er').textContent=e;$('nm').animate([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'none'}],200);return 0}pname=v.trim();try{localStorage.setItem('frutinhas-name',pname)}catch(e){}return 1}
 function askName(){showCard(`<h2>Quem vai jogar?</h2><p>Seu nome aparece no ranking.</p><input id="nm" maxlength="12" placeholder="Seu nome" autocomplete="off"><div class="err" id="er"></div><button id="ok">Bora jogar!</button>`);const go=()=>{if(saveName($('nm').value)){$('ov').classList.remove('show');beginRankChallenge()}};$('ok').onclick=go;$('nm').onkeydown=e=>{if(e.key==='Enter')go()}}
-const SUPABASE_URL='https://dcuikoeqxkuprjaonbdp.supabase.co';
-const SUPABASE_KEY='sb_publishable_ClyCrw25sd5Iih6jQ7QIqA_QFtv1CgH';
-const SB_EP=SUPABASE_URL+'/rest/v1/block_break_leaderboard',SB_H={apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY};
-const RANK_LIMIT=50;let rankCache={},rankCacheAt={},activeRankPeriod='global',racePersonalBest=0;const RANK_CACHE_MS=180000;
-async function postScore(nickname,score){
- const filter='?player_id=eq.'+encodeURIComponent(playerId);
- const lookup=await fetch(SB_EP+filter+'&select=id,score&limit=2',{headers:SB_H});
- if(!lookup.ok)throw new Error('Consulta do jogador: '+(await lookup.text()||'HTTP '+lookup.status));
- const matches=await lookup.json(),old=matches[0]||null;
- if(matches.length>1)throw new Error('Há mais de um registro para este jogador no Supabase. Execute a migração one_score_per_player para consolidar duplicados.');
- const improved=!old||Number(score)>Number(old.score||0);
- const payload={nickname,score:improved?Number(score):Number(old.score)||0};
- if(improved){payload.match_id=matchId;payload.score_events=scoreEvents;payload.duration_seconds=30;payload.created_at=new Date().toISOString()}
- let r;
- if(old){
-  r=await fetch(SB_EP+filter,{method:'PATCH',headers:{...SB_H,'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify(payload)});
- }else{
-  r=await fetch(SB_EP,{method:'POST',headers:{...SB_H,'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify({...payload,player_id:playerId})});
- }
- if(!r.ok){const detail=await r.text();throw new Error('Gravação no ranking: '+(detail||'HTTP '+r.status))}
- const rows=await r.json();
- if(!rows||!rows.length)throw new Error('O Supabase não confirmou a gravação. Confira as permissões de INSERT/UPDATE da tabela.');
- return Number(rows[0].score);
-}
-function tfetch(url,opts={},ms=10000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);return fetch(url,{...opts,signal:c.signal}).finally(()=>clearTimeout(t))}
-async function fetchTop(force=false,period='global'){if(!force&&rankCache[period]&&Date.now()-(rankCacheAt[period]||0)<RANK_CACHE_MS)return rankCache[period];let url=SB_EP+'?select=id,nickname,score,created_at,player_id,match_id,score_events,duration_seconds&order=score.desc,created_at.asc&limit='+RANK_LIMIT;if(period!=='global'){const days=period==='daily'?1:7,from=new Date(Date.now()-days*86400000).toISOString();url+='&created_at=gte.'+encodeURIComponent(from)}const r=await tfetch(url,{headers:SB_H});if(!r.ok)throw new Error('Ranking HTTP '+r.status);const humans=await r.json();rankCache[period]=humans.sort((a,b)=>(Number(b.score)||0)-(Number(a.score)||0)||String(a.nickname).localeCompare(String(b.nickname))).slice(0,RANK_LIMIT);rankCacheAt[period]=Date.now();return rankCache[period]}
-async function fetchOpponents(){const url=SB_EP+'?select=id,nickname,score,created_at,player_id,match_id,score_events,duration_seconds&player_id=neq.'+encodeURIComponent(playerId)+'&order=score.desc,created_at.asc&limit=1000';const r=await tfetch(url,{headers:SB_H});if(!r.ok)throw new Error('Oponentes HTTP '+r.status);return await r.json()}
-async function fetchPersonalBest(){const url=SB_EP+'?select=score&player_id=eq.'+encodeURIComponent(playerId)+'&order=score.desc&limit=1';const r=await tfetch(url,{headers:SB_H});if(!r.ok)throw new Error('Recorde pessoal HTTP '+r.status);const rows=await r.json();return rows.length?Number(rows[0].score)||0:0}
+const SUPABASE_URL='https://dcuikoeqxkuprjaonbdp.supabase.co',SUPABASE_KEY='sb_publishable_ClyCrw25sd5Iih6jQ7QIqA_QFtv1CgH';
+let racePersonalBest=0,savingRun=null;
+/* Ranking: todo acesso ao servidor passa por ranking.js (funções validadas no Supabase; nada é gravado direto na tabela). */
+FruitBreakRanking.init({url:SUPABASE_URL,key:SUPABASE_KEY,getId:()=>playerId,setId:v=>{playerId=v;ls('block-break-player-id',v)},uuid,getName:()=>pname,setName:v=>{pname=v;try{localStorage.setItem('frutinhas-name',v)}catch(e){}},validateName:v=>okName(v),fmt:fmtPts,esc,onPlay:()=>{$('ov').classList.remove('show');rematchName='';beginRankChallenge()}});
+FruitBreakRanking.flushPending().catch(()=>{});
 function scoreAt(events,sec){if(!Array.isArray(events)||!events.length)return 0;let prev=events[0];for(const e of events){if(Number(e.t)>sec)break;prev=e}return Number(prev.s||0)}
 function setRaceLane(fillId,tagId,pct,label,initial){const fill=$(fillId),tag=$(tagId);fill.style.width=Math.max(0,Math.min(100,pct))+'%';tag.querySelector('b').textContent=label;tag.querySelector('i').textContent=initial}
 async function prepareRaceOpponent(){
  if(mode!=='rank')return;
+ raceOpponent=null;
+ if(savingRun)try{await savingRun}catch(e){}            // espera o recorde da partida anterior chegar ao servidor
+ if(mode!=='rank'||navigator.onLine===false)return;
  try{
-  const [rows,rivals,dbBest]=await Promise.all([fetchTop(true),fetchOpponents(),fetchPersonalBest().catch(()=>0)]);
-  const mine=rows.filter(r=>r.player_id===playerId);
-  racePersonalBest=Math.max(Number(dbBest)||0,...mine.map(r=>Number(r.score)||0));ls('frutinhas-best',racePersonalBest);raceOpponent=null;
-  if(!rivals.length)return;
-  const unique=new Map();
-  for(const row of rivals){const key=row.player_id||('nick:'+String(row.nickname||'').toLowerCase()),old=unique.get(key);if(!old||(Number(row.score)||0)>(Number(old.score)||0))unique.set(key,row)}
-  const opponents=[...unique.entries()];
-  if(rematchName){raceOpponent=opponents.map(x=>x[1]).find(r=>r.nickname===rematchName)||null}
+  FruitBreakRanking.flushPending().catch(()=>{});       // reenvia, sem travar, uma partida que ficou pendente
+  const [rk,rivals]=await Promise.all([FruitBreakRanking.getRanking(true,7000),FruitBreakRanking.getRivals(lastChallengeScore||0,rematchName||null,7000)]);
+  if(rk&&rk.me){racePersonalBest=Math.max(Number(racePersonalBest)||0,Number(rk.me.score)||0);ls('frutinhas-best',racePersonalBest);window.raceMyRank=rk.me.rank}else window.raceMyRank='—';
+  if(!rivals||!rivals.length)return;
+  if(rematchName){raceOpponent=rivals.find(r=>r.nickname===rematchName)||null}
   else{
    const strength=row=>Number(row.score)||0;
-   let eligible=opponents;
-   if(nextRivalDirection==='stronger')eligible=eligible.filter(([,row])=>strength(row)>lastChallengeScore);
-   else if(nextRivalDirection==='weaker')eligible=eligible.filter(([,row])=>strength(row)<lastChallengeScore);
-   if(!eligible.length)eligible=opponents;
-   let pool=eligible.filter(([key,row])=>!usedRivals.has(key)&&row.nickname!==lastRival);
-   if(!pool.length){pool=eligible.filter(([key,row])=>row.nickname!==lastRival);usedRivals.clear()}
+   let eligible=rivals;
+   if(nextRivalDirection==='stronger')eligible=eligible.filter(r=>strength(r)>lastChallengeScore);
+   else if(nextRivalDirection==='weaker')eligible=eligible.filter(r=>strength(r)<lastChallengeScore);
+   if(!eligible.length)eligible=rivals;
+   let pool=eligible.filter(r=>!usedRivals.has(r.id)&&r.nickname!==lastRival);
+   if(!pool.length){pool=eligible.filter(r=>r.nickname!==lastRival);usedRivals.clear()}
    if(!pool.length){pool=eligible;usedRivals.clear()}
-   const targetScore=lastChallengeScore||racePersonalBest;pool.sort((a,b)=>Math.abs(strength(a[1])-targetScore)-Math.abs(strength(b[1])-targetScore));
-   const chosen=pool[0];if(chosen){raceOpponent=chosen[1];usedRivals.add(chosen[0]);lastRival=chosen[1].nickname||chosen[0]}
+   const targetScore=lastChallengeScore||racePersonalBest;pool.sort((a,b)=>Math.abs(strength(a)-targetScore)-Math.abs(strength(b)-targetScore));
+   const chosen=pool[0];if(chosen){raceOpponent=chosen;usedRivals.add(chosen.id);lastRival=chosen.nickname||String(chosen.id)}
   }
   if(!raceOpponent)return;
-  const idx=rows.findIndex(r=>r.player_id===raceOpponent.player_id);window.raceRivalRank=idx>=0?idx+1:'—';
+  window.raceRivalRank=raceOpponent.rank||'—';
   $('raceRivalTag').querySelector('b').textContent=(raceOpponent.nickname||'Rival')+' · #'+window.raceRivalRank;
   $('raceRivalTag').querySelector('i').textContent=(raceOpponent.nickname||'R').slice(0,1).toUpperCase();
   $('racePlayerTag').querySelector('b').textContent=pname+' · desafio';
@@ -826,35 +764,39 @@ function updateRaceVisual(){
  $('racePlayerLane').classList.toggle('lead',tot>ghost);$('raceRivalLane').classList.toggle('lead',ghost>tot);
  setRaceLane('raceRival','raceRivalTag',sec/29*100,(raceOpponent.nickname||'Rival')+' · #'+rivalRank,(raceOpponent.nickname||'R').slice(0,1).toUpperCase());
 }
-async function updateRace(){if(mode!=='rank'||!t0g||over||raceBusy)return;raceBusy=1;try{const [rows,rivals]=await Promise.all([fetchTop(true),fetchOpponents()]);let target=raceOpponent;if(rematchName)target=rivals.find(r=>r.nickname===rematchName)||target;if(!target&&rivals.length){let eligible=rivals.filter(r=>nextRivalDirection==='stronger'?(Number(r.score)||0)>lastChallengeScore:nextRivalDirection==='weaker'?(Number(r.score)||0)<lastChallengeScore:true);if(!eligible.length)eligible=rivals;if(eligible.length){const sec=Math.min(30,Math.floor((performance.now()-t0g)/1000));target=eligible.slice().sort((a,b)=>Math.abs((scoreAt(a.score_events,sec)||Number(a.score)||0)-tot)-Math.abs((scoreAt(b.score_events,sec)||Number(b.score)||0)-tot))[0]}}raceOpponent=target;const myIndex=rows.findIndex(r=>r.player_id===playerId),rivalIndex=target?rows.findIndex(r=>r.player_id===target.player_id):-1;window.raceMyRank=myIndex>=0?myIndex+1:rows.length+1;window.raceRivalRank=rivalIndex>=0?rivalIndex+1:'—';if(!target){$('racePlayerTag').querySelector('b').textContent='Eu · #'+window.raceMyRank;$('raceRivalTag').querySelector('b').textContent='Sem rival';$('raceRivalTag').querySelector('i').textContent='–';$('raceRival').style.width='0%';setRaceLane('racePlayer','racePlayerTag',100,'Eu · #'+window.raceMyRank,'E');return}updateRaceVisual()}catch(e){console.warn('Corrida indisponível:',e)}finally{raceBusy=0}}
-
-function renderChallengeCard(rival,myScore){const box=$('postRace');let rivalScore=0,won=false,tied=false,diff=0,result='Sem adversário disponível nesta partida.';if(rival){rivalScore=scoreAt(rival.score_events,30)||Number(rival.score)||0;won=Number(myScore)>rivalScore;tied=Number(myScore)===rivalScore;diff=Math.abs(Number(myScore)-rivalScore);result=won?'Você venceu este desafio!':tied?'Empate!':'Desta vez, o rival levou a melhor.'}if(box)box.innerHTML='<div class="challenge-result">'+result+'</div>';const previous=document.querySelector('.challenge-result-overlay');if(previous)previous.remove();const duel=rival?'<div class="challenge-duel"><div class="challenge-side"><span class="challenge-caption">Você</span><span class="challenge-name">'+esc(pname||'Você')+'</span><span class="challenge-score">'+fmtPts(myScore)+'</span></div><svg class="challenge-swords" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l31 34M5 12l7-7 8 8-7 7M33 35l7-7 4 4-7 7M40 7L7 40M43 12l-7-7-8 8 7 7M15 35l-7-7-4 4 7 7"/></svg><div class="challenge-side rival"><span class="challenge-caption">Oponente</span><span class="challenge-name">'+esc(rival.nickname||'Rival')+'</span><span class="challenge-score">'+fmtPts(rivalScore)+'</span></div></div><div class="challenge-result">'+result+' <span style="opacity:.75">('+fmtPts(diff)+' pts de diferença)</span></div>':'<div class="challenge-result">Jogue novamente quando houver outros jogadores no ranking.</div>';const overlay=document.createElement('div');overlay.className='challenge-result-overlay';overlay.innerHTML='<div class="challenge-result-card" role="dialog" aria-modal="true"><h2>Resultado do desafio</h2><p>'+(rival?'Você enfrentou '+esc(rival.nickname||'Rival')+'.':'Não havia outro jogador disponível no ranking.')+'</p>'+duel+'<button type="button" id="closeChallengeResult">Ver pontuação e ranking</button></div>';document.body.appendChild(overlay);$('closeChallengeResult').onclick=()=>overlay.remove();}function finish(){fadeMusic('tonada');P=[];L=[];B=[];O.forEach(o=>o.el&&o.el.remove());O=[];CH=null;if(mode==='rank'&&t0g){const elapsed=Math.max(0,Math.min(30,(performance.now()-t0g)/1000));const last=scoreEvents[scoreEvents.length-1];if(!last||last.s!==tot)scoreEvents.push({t:Math.max(elapsed,last?.t||0),s:tot});}const tok=++finTok;pending=1;finTotal=0;sending=0;
-const rows=[['🍓','Pontos da partida',tot,tot],['💥','Frutas quebradas',ST.br,Math.round(ST.br*.2)],['⚡','Especiais usados',ST.sp,ST.sp*15],['🔥','Maior grupo',ST.big,ST.big*2]];let total=0,i=0,top=null,saved=0,savedScore=0,cmp=0,canC=0,challengeWon=false,challengeTied=false,challengeRivalName='';
-showCard(`<div id="cnt"><h2>Fim de jogo!</h2><p>Hora da contagem…</p><div class="rows">${rows.map((r,j)=>`<div class="row" id="r${j}"><span>${r[0]} ${r[1]}: ${r[2]}</span><span>+0</span></div>`).join('')}</div><div class="tot" id="tt2">0</div></div>
-<div id="rk"><div class="fix" id="fix"><div class="sum"><div class="sl">Sua pontuação</div><div class="tot2" id="tt3"></div><div class="rec" id="rec"></div></div>
-<div id="postRace" style="font-size:12px;color:var(--mut);padding:5px 0">Preparando o duelo…</div><div class="reg" id="reg"><div class="rt">Registre seu nome no ranking!</div><div class="rr"><span class="pill" id="pill"></span><input id="nm" maxlength="12" autocomplete="off" placeholder="Seu nome"><button type="button" id="ok">Cravar<span class="x"> no pódio!</span></button></div><div class="err" id="er"></div></div></div>
-<div class="rh" id="rankHeading">Ranking global</div><div id="rankPeriods" style="display:flex;gap:5px;margin:2px 0 5px"><button type="button" data-period="global" style="padding:6px;font-size:11px;box-shadow:none">Global</button><button type="button" data-period="daily" style="padding:6px;font-size:11px;box-shadow:none">Diário</button><button type="button" data-period="weekly" style="padding:6px;font-size:11px;box-shadow:none">Semanal</button></div><div class="listw"><div class="list" id="lst"></div><div class="shade t" id="sht"></div><div class="shade b" id="shb"><button type="button" class="dn" id="dn" aria-label="Rolar para ver mais"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></div></div></div>`);
-const updShade=()=>{const l=$('lst');if(!l)return;const m=l.scrollHeight-l.clientHeight;$('shb').classList.toggle('on',l.scrollTop<m-4);$('sht').classList.toggle('on',l.scrollTop>4)};
-const setCmp=v=>{cmp=v;$('rk').classList.toggle('cmp',!!v)};
-const measure=()=>{const rk=$('rk'),l=$('lst'),f=$('fix');if(!rk||!l)return;if(saved){canC=0;return}if(small()){rk.classList.add('cmp');canC=0;return}
-const was=cmp;rk.classList.add('nt');rk.classList.remove('cmp');const h1=f.offsetHeight,o1=l.scrollHeight-l.clientHeight;rk.classList.add('cmp');const h2=f.offsetHeight;rk.classList.toggle('cmp',!!was);void rk.offsetHeight;rk.classList.remove('nt');canC=o1>(h1-h2)+30};
-const renderList=()=>{const l=$('lst');if(!l)return;let h;
-if(top===null)h='<div class="emp">Carregando ranking…</div>';else if(top===false)h='<div class="emp">Não foi possível carregar o ranking agora.</div>';
-else{const arr=top.map(b=>({n:b.nickname||'PLAYER',s:Number(b.score||0),pid:b.player_id}));let hl=-1,gi=-1;
-if(saved)hl=arr.findIndex(b=>b.pid===playerId);else{gi=arr.findIndex(b=>b.s<total);if(gi<0)gi=arr.length;if(gi>=RANK_LIMIT)gi=-1}
-const parts=arr.map((b,j)=>({...b,me:j===hl}));if(gi>=0)parts.splice(gi,0,{n:'Você · não salvo',s:total,gh:1});
-h=parts.map((b,j)=>`<div class="lr${b.me?' me':''}${b.gh?' gh':''}"${b.me||b.gh?' id="me"':''}><span class="ps">${j<3?['🥇','🥈','🥉'][j]:j+1}</span><span class="nn">${esc(b.n)}</span><span class="sc">${fmtPts(b.s)}</span></div>`).join('')||'<div class="emp">Ninguém no ranking ainda. Seja o primeiro!</div>'}
-l.innerHTML=h;updShade();measure()};
-const register=async()=>{if(sending||saved)return;if(!saveName($('nm').value))return;const b=$('ok');sending=1;b.disabled=true;b.textContent='Enviando…';$('er').textContent='';
-try{savedScore=await postScore(pname,total)}catch(err){console.error('Falha no ranking global:',err);sending=0;if(tok!==finTok)return;$('er').textContent=(/player_id|match_id|score_events|duration_seconds|column/i.test(err.message||''))?'O banco ainda não foi atualizado. Execute a nova migração do Block Break no Supabase.':'Não foi possível salvar. Tente novamente.';b.disabled=false;b.textContent='Tentar de novo';return}
-sending=0;rankCache={};rankCacheAt={};saved=1;pending=0;ls('frutinhas-best',Math.max(ls('frutinhas-best')||0,savedScore));if(tok!==finTok)return;
-$('reg').innerHTML=`<div class="rr"><span class="pill">${fmtPts(savedScore)}</span><span class="okt">✓ Registro atualizado!</span><button type="button" id="viewRank">Ver rank</button><button type="button" id="again">Próximo desafiante</button></div>`;$('rk').classList.add('done');setCmp(1);
-$('viewRank').onclick=()=>{const l=$('lst'),me=$('me');if(me&&l)l.scrollTo({top:Math.max(0,me.offsetTop-l.clientHeight/2+me.offsetHeight/2),behavior:'smooth'});else l.scrollTo({top:0,behavior:'smooth'})};
-$('again').onclick=()=>{pending=0;rematchName='';beginRankChallenge()};
-top=null;renderList();try{top=await fetchTop(true,activeRankPeriod)}catch(e){console.error(e);top=false}
-if(tok!==finTok)return;renderList();const me=$('me'),l=$('lst');if(me&&l)l.scrollTo({top:Math.max(0,me.offsetTop-l.clientHeight/2+me.offsetHeight/2),behavior:'smooth'});$('card').classList.add('auto-close-progress');setTimeout(()=>{if(!$('ov').classList.contains('show'))return;const x=$('card').querySelector('.xb');if(x){x.animate([{transform:'scale(1)'},{transform:'scale(.78)'},{transform:'scale(1)'}],{duration:220,easing:'ease-out'});setTimeout(()=>x.click(),120)}},4200)};
-const done=()=>{if(tok!==finTok)return;finTotal=total;const best=ls('frutinhas-best')||0;if(total>best)playSfx('record',.9);
-$('tt3').textContent=fmtPts(total);$('pill').textContent=fmtPts(total);$('rec').textContent=total>best?'Novo recorde! 🎉':'Seu recorde: '+fmtPts(best);$('nm').value=pname;if(mode==='rank'){const rival=raceOpponent,rivalScore=rival?(scoreAt(rival.score_events,30)||Number(rival.score)||0):0,won=!!rival&&total>rivalScore,tied=!!rival&&total===rivalScore;challengeWon=won;challengeTied=tied;challengeRivalName=rival?.nickname||'';lastChallengeScore=Number(total)||0;nextRivalDirection=won?'stronger':tied?'similar':'weaker';const outcome=document.createElement('section');outcome.id='challengeOutcome';outcome.className=rival?(tied?'neutral':won?'win':'loss'):'neutral';$('bgG').style.opacity=won?'.72':tied?'.28':'0';$('bgR').style.opacity=rival&&!won&&!tied?'.72':'0';const diff=Math.abs(total-rivalScore),diffText=!rival?'Sem comparação disponível.':tied?'Vocês terminaram empatados.':won?'Você venceu por '+fmtPts(diff)+' pontos.':'Faltaram '+fmtPts(diff)+' pontos para superar '+esc(rival.nickname||'o oponente')+'.';outcome.innerHTML='<div class="outcome-particles"></div><div class="outcome-glow"></div><h2>'+(rival?(won?'Vitória':tied?'Empate':'Derrota'):'Sem adversário')+'</h2><p class="outcome-scoreline">Você: <b>'+fmtPts(total)+'</b>　·　'+(rival?esc(rival.nickname||'Oponente')+': <b>'+fmtPts(rivalScore)+'</b>':'sem pontuação rival')+'</p><p class="outcome-difference">'+diffText+'</p>';const actions=document.createElement('div');actions.className='outcome-actions';actions.innerHTML='<button type="button" class="rematch" id="rematchNow">⚔ Próximo desafiante</button><button type="button" class="register-score" id="registerScore">Cravar no pódio!</button><button type="button" class="share-result" id="shareResult">↗ Compartilhar</button>';$('cnt').style.display='none';$('card').insertBefore(outcome,$('rk'));$('card').insertBefore(actions,$('rk'));outcomeFx(outcome,won,typeof tied!=='undefined'&&tied);$('rematchNow').onclick=async()=>{const btn=$('rematchNow');if(btn.disabled)return;btn.disabled=true;btn.textContent='Salvando recorde…';try{if(!pname)throw new Error('Defina seu nome antes de salvar a pontuação.');savedScore=await postScore(pname,total);racePersonalBest=Math.max(Number(racePersonalBest)||0,Number(savedScore)||0);ls('frutinhas-best',Math.max(ls('frutinhas-best')||0,savedScore));rankCache={};rankCacheAt={};rematchName='';pending=0;finTok++;$('ov').classList.remove('show');beginRankChallenge()}catch(err){console.error('Falha ao salvar recorde antes do próximo desafiante:',err);btn.disabled=false;btn.textContent='⚔ Próximo desafiante';let note=$('challengeSaveError');if(!note){note=document.createElement('p');note.id='challengeSaveError';note.style.cssText='color:#ffb4b4;font-weight:800;font-size:12px;margin:8px 0';btn.parentNode.appendChild(note)}note.textContent='Não consegui salvar seu novo recorde. Tente novamente: '+(err.message||'erro de conexão')}};$('shareResult').onclick=async()=>{
+function finish(){fadeMusic('tonada');P=[];L=[];B=[];O.forEach(o=>o.el&&o.el.remove());O=[];CH=null;if(mode==='rank'&&t0g){const elapsed=Math.max(0,Math.min(30,(performance.now()-t0g)/1000));const last=scoreEvents[scoreEvents.length-1];if(!last||last.s!==tot)scoreEvents.push({t:Math.max(elapsed,last?.t||0),s:tot});}const tok=++finTok;
+const run={matchId,events:scoreEvents.slice(),score:0};
+const rows=[['🍓','Pontos da partida',tot,tot],['💥','Frutas quebradas',ST.br,Math.round(ST.br*.2)],['⚡','Especiais usados',ST.sp,ST.sp*15],['🔥','Maior grupo',ST.big,ST.big*2]];let total=0,i=0;
+showCard(`<div id="cnt"><h2>Fim de jogo!</h2><p>Hora da contagem…</p><div class="rows">${rows.map((r,j)=>`<div class="row" id="r${j}"><span>${r[0]} ${r[1]}: ${r[2]}</span><span>+0</span></div>`).join('')}</div><div class="tot" id="tt2">0</div></div><div id="res"></div>`);
+/* Grava o recorde sozinho, sem botão "cravar": o servidor só substitui se a nova pontuação for maior. */
+const setStatus=(cls,ic,html,retry)=>{const s=$('resStatus');if(!s||tok!==finTok)return;s.className='res-status'+(cls?' '+cls:'');s.innerHTML='<span class="ic" aria-hidden="true">'+ic+'</span><span class="tx">'+html+'</span>'+(retry?'<button type="button" id="retrySave">Tentar de novo</button>':'');const rb=$('retrySave');if(rb)rb.onclick=()=>{savingRun=save()}};
+const save=async()=>{
+ setStatus('','⏳','Salvando seu recorde…');
+ const prevBest=Number(racePersonalBest)||0,prevRank=Number(window.raceMyRank)||0;
+ try{
+  const r=await FruitBreakRanking.submitScore(run);
+  FruitBreakRanking.clearPending();
+  racePersonalBest=Math.max(prevBest,Number(r.score)||0);ls('frutinhas-best',racePersonalBest);window.raceMyRank=r.rank;
+  const pos='<b>#'+r.rank+'</b> de '+r.total;
+  if(r.improved)setStatus('ok','🏅',(prevBest?'<b>Novo recorde!</b> Você está em ':'<b>Você entrou no ranking!</b> Posição ')+pos+(prevRank&&r.rank<prevRank?' (subiu '+(prevRank-r.rank)+')':'')+'.');
+  else setStatus('','📊','Seu recorde continua <b>'+fmtPts(r.score)+'</b> · '+pos+'.');
+ }catch(e){
+  const c=e&&e.code;console.warn('Falha ao salvar no ranking:',e);
+  if(c==='bad_nickname'||c==='bad_events'||c==='bad_score'||c==='bad_match'||c==='bad_identity'){FruitBreakRanking.clearPending();setStatus('err','⚠️','Esta partida não pôde ser registrada no ranking.')}
+  else if(c==='too_fast')setStatus('err','⏱️','Aguarde alguns segundos e tente de novo.',1);
+  else{FruitBreakRanking.savePending(run);setStatus('err','📡',c==='no_function'?'O servidor do jogo ainda não foi atualizado.':'Sem conexão. Sua partida ficou guardada e será enviada depois.',1)}
+ }
+};
+const done=()=>{if(tok!==finTok)return;run.score=total;const best=Number(ls('frutinhas-best'))||0;if(total>best)playSfx('record',.9);
+const rival=raceOpponent,rivalScore=rival?(Number(rival.score)||scoreAt(rival.score_events,30)||0):0,won=!!rival&&total>rivalScore,tied=!!rival&&total===rivalScore;
+lastChallengeScore=Number(total)||0;nextRivalDirection=won?'stronger':tied?'similar':'weaker';
+const outcome=document.createElement('section');outcome.id='challengeOutcome';outcome.className=rival?(tied?'neutral':won?'win':'loss'):'neutral';$('bgG').style.opacity=won?'.72':tied?'.28':'0';$('bgR').style.opacity=rival&&!won&&!tied?'.72':'0';const diff=Math.abs(total-rivalScore),diffText=!rival?'Sem comparação disponível.':tied?'Vocês terminaram empatados.':won?'Você venceu por '+fmtPts(diff)+' pontos.':'Faltaram '+fmtPts(diff)+' pontos para superar '+esc(rival.nickname||'o oponente')+'.';outcome.innerHTML='<div class="outcome-particles"></div><div class="outcome-glow"></div><h2>'+(rival?(won?'Vitória':tied?'Empate':'Derrota'):'Sem adversário')+'</h2><p class="outcome-scoreline">Você: <b>'+fmtPts(total)+'</b>　·　'+(rival?esc(rival.nickname||'Oponente')+': <b>'+fmtPts(rivalScore)+'</b>':'sem pontuação rival')+'</p><p class="outcome-difference">'+diffText+'</p>';
+const status=document.createElement('div');status.id='resStatus';status.className='res-status';status.setAttribute('role','status');status.setAttribute('aria-live','polite');
+const actions=document.createElement('div');actions.className='outcome-actions';actions.innerHTML='<button type="button" class="rematch" id="rematchNow">⚔ Próximo desafiante</button><button type="button" class="view-rank" id="viewRank">🏆 Ver ranking</button><button type="button" class="share-result" id="shareResult">↗ Compartilhar</button>';
+$('cnt').style.display='none';$('res').append(outcome,status,actions);outcomeFx(outcome,won,tied);
+$('rematchNow').onclick=()=>{rematchName='';finTok++;$('ov').classList.remove('show');beginRankChallenge()};
+$('viewRank').onclick=()=>FruitBreakRanking.open();
+$('shareResult').onclick=async()=>{
  const btn=$('shareResult'),shareText='🍓 Fruit Break\n'+(won?'🏆 Venci ':tied?'🤝 Empate com ':'🎮 Joguei contra ')+(rival?.nickname||'um desafiante')+'!\nMinha pontuação: '+fmtPts(total)+(rival?'\nPontuação do rival: '+fmtPts(rivalScore):'')+'\nJogue também: https://coelho-anon.github.io/Block-Break/';
   try{
   const fmtD=Math.abs(total-rivalScore),subtitle=!rival?'Sem comparação disponível.':tied?'Vocês terminaram empatados.':won?'Você venceu por '+fmtPts(fmtD)+' pontos.':'Faltaram '+fmtPts(fmtD)+' pontos para superar '+(rival.nickname||'o oponente')+'.';
@@ -884,15 +826,13 @@ $('tt3').textContent=fmtPts(total);$('pill').textContent=fmtPts(total);$('rec').
   };
   requestAnimationFrame(()=>modal.classList.add('visible'));
  }catch(e){console.warn('Falha ao preparar imagem para compartilhar:',e);alert('Não foi possível preparar a imagem. Tente novamente.')}
-};$('registerScore').onclick=()=>{$('card').classList.add('p2');outcome.remove();actions.remove();$('nm').focus()};}else $('card').classList.add('p2');
-const l=$('lst');l.addEventListener('scroll',()=>{updShade();if(!canC||saved)return;const s=l.scrollTop;if(!cmp&&s>16)setCmp(1);else if(cmp&&s<4)setCmp(0)},{passive:true});
-$('dn').onclick=()=>l.scrollBy({top:l.clientHeight*.8,behavior:'smooth'});document.querySelectorAll('#rankPeriods button').forEach(btn=>{btn.style.background=btn.dataset.period==='global'?'#1cb0f6':'var(--track)';btn.style.color=btn.dataset.period==='global'?'#fff':'var(--tx)';btn.onclick=async()=>{activeRankPeriod=btn.dataset.period;document.querySelectorAll('#rankPeriods button').forEach(b=>{b.style.background=b===btn?'#1cb0f6':'var(--track)';b.style.color=b===btn?'#fff':'var(--tx)'});$('rankHeading').textContent='Ranking '+({global:'global',daily:'diário',weekly:'semanal'}[activeRankPeriod]);top=null;renderList();try{top=await fetchTop(false,activeRankPeriod)}catch(e){top=false}if(tok===finTok)renderList()}});$('nm').onkeydown=e=>{if(e.key==='Enter')register()};$('ok').onclick=register;
-rkFix=()=>{measure();updShade()};renderList()
-fetchTop().then(r=>{if(tok!==finTok)return;top=r;renderList()}).catch(e=>{console.error(e);if(tok!==finTok)return;top=false;renderList()})};
+};
+savingRun=save();};
 const step=()=>{if(tok!==finTok)return;if(i>=rows.length){setTimeout(done,550);return}const el=$('r'+i);if(!el)return;const r=rows[i],t1=performance.now();playSfx('points',.3);el.classList.add('in');
 const tick=()=>{if(tok!==finTok)return;const p=Math.min(1,(performance.now()-t1)/600),v=Math.round(r[3]*p);el.lastChild.textContent='+'+fmtPts(v);$('tt2').textContent=fmtPts(total+v);if(p<1)requestAnimationFrame(tick);else{total+=r[3];$('tt2').animate([{transform:'scale(1.3)'},{transform:'scale(1)'}],250);i++;setTimeout(step,250)}};setTimeout(tick,200)};
 step()}
 
 size();init();new MutationObserver(()=>{if(!$('ov').classList.contains('show')){document.getElementById('installBreakFruit')?.remove();document.body.classList.remove('install-prompt-open')}}).observe($('ov'),{attributes:true,attributeFilter:['class']});
+$('rankBtn').onclick=()=>{const busy=(mode==='rank'&&!over&&(t0g||cdEnd))||document.getElementById('clash')||$('searchVeil').classList.contains('show');if(busy){$('rankBtn').animate([{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'none'}],200);return}FruitBreakRanking.open()};
 if(pname){window.fbReady.then(()=>beginRankChallenge())}else{start('inf');askName()}addEventListener('resize',size,{passive:true});new ResizeObserver(size).observe($('bw'));requestAnimationFrame(loop);
 </script></body></html>
