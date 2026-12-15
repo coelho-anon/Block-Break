@@ -93,7 +93,7 @@ function crown(cx,cy,s){
   x.restore();
 }
 
-function playerCard(px,py,w,h,o){
+function playerCard(px,py,w,h,o,copy){
   const col=o.side==='me'?[60,170,255]:[255,100,130];
   x.save();
   if(o.winner){x.shadowColor='rgba(255,210,80,.8)';x.shadowBlur=46}
@@ -139,8 +139,8 @@ async function render(o){
 
   // placar
   const cy=1150,cw=440,ch=450;
-  playerCard(70,cy,cw,ch,{side:'me',name:o.myName||copy.you,score:o.myScore,rank:o.myRank,winner:!!o.won});
-  playerCard(W-70-cw,cy,cw,ch,{side:'rival',name:o.hasRival?(o.rivalName||copy.challenger):'—',score:o.hasRival?o.rivalScore:'—',rank:o.hasRival?o.rivalRank:'',winner:o.hasRival&&!o.won&&!o.tied});
+  playerCard(70,cy,cw,ch,{side:'me',name:o.myName||copy.you,score:o.myScore,rank:o.myRank,winner:!!o.won},copy);
+  playerCard(W-70-cw,cy,cw,ch,{side:'rival',name:o.hasRival?(o.rivalName||copy.challenger):'—',score:o.hasRival?o.rivalScore:'—',rank:o.hasRival?o.rivalRank:'',winner:o.hasRival&&!o.won&&!o.tied},copy);
   x.save();x.translate(540,cy+ch/2-10);x.shadowColor='rgba(255,200,60,.8)';x.shadowBlur=30;const vg=x.createLinearGradient(0,-60,0,60);vg.addColorStop(0,'#fff0a0');vg.addColorStop(1,'#f5b92b');x.fillStyle=vg;x.beginPath();x.arc(0,0,60,0,6.283);x.fill();x.shadowBlur=0;x.lineWidth=6;x.strokeStyle='#fff';x.stroke();x.fillStyle='#2a3558';x.font=`900 56px ${FB}`;x.textAlign='center';x.fillText('VS',0,20);x.restore();
 
   // chamada para jogar
