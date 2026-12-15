@@ -111,7 +111,7 @@ function playerCard(px,py,w,h,o){
   const ns=fit(o.name,w-50,44,800,FN);x.font=`800 ${ns}px ${FN}`;x.fillStyle='#fff';x.textAlign='center';x.fillText(o.name,cx,py+250);
   // pontos
   const ss=fit(o.score,w-50,110,900,FB);x.font=`900 ${ss}px ${FB}`;x.shadowColor=rgb(col,1.2,.9);x.shadowBlur=30;x.fillStyle=o.side==='me'?'#bfe6ff':'#ffc2d0';x.fillText(o.score,cx,py+362);x.shadowBlur=0;
-  x.font=`800 24px ${FN}`;x.fillStyle='rgba(255,255,255,.62)';spaced('PONTOS',cx,py+408,6);
+  x.font=`800 24px ${FN}`;x.fillStyle='rgba(255,255,255,.62)';spaced(copy.points,cx,py+408,6);
   x.restore();
 }
 
@@ -119,7 +119,8 @@ async function loadIcon(url){try{const im=new Image();im.decoding='async';im.src
 async function fonts(){try{await Promise.race([Promise.all([document.fonts.load('800 40px Nunito'),document.fonts.load('900 40px Nunito')]),new Promise(r=>setTimeout(r,1200))])}catch(e){}}
 
 async function render(o){
-  const kind=o.won?'win':o.tied?'tie':'loss',th=THEMES[kind];
+  const kind=o.won?'win':o.tied?'tie':'loss',th=THEMES[kind],lang=o.lang||'en';
+  const copy=lang==='pt-BR'?{tag:'QUEBRE AS FRUTAS. SUBA NO RANKING.',points:'PONTOS',ranked:'DESAFIO RANQUEADO • 30 SEGUNDOS',casual:'PARTIDA RANQUEADA • 30 SEGUNDOS',cta:'JOGUE GRÁTIS • ENTRE NO RANKING',you:'VOCÊ',challenger:'DESAFIANTE'}:lang==='es'?{tag:'ROMPE FRUTAS. SUBE EN LA CLASIFICACIÓN.',points:'PUNTOS',ranked:'DESAFÍO CLASIFICATORIO • 30 SEGUNDOS',casual:'PARTIDA CLASIFICATORIA • 30 SEGUNDOS',cta:'JUEGA GRATIS • ENTRA EN LA CLASIFICACIÓN',you:'TÚ',challenger:'DESAFIANTE'}:{tag:'BREAK FRUIT. CLIMB THE LEADERBOARD.',points:'POINTS',ranked:'RANKED CHALLENGE • 30 SECONDS',casual:'RANKED MATCH • 30 SECONDS',cta:'PLAY FREE • JOIN THE LEADERBOARD',you:'YOU',challenger:'CHALLENGER'};
   const [icon]=await Promise.all([loadIcon(o.iconUrl||'./break-fruit-icon.svg'),fonts()]);
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;x=cv.getContext('2d');
   const R=rng(hash((o.myName||'')+'|'+(o.rivalName||'')+'|'+o.myScore+'|'+o.rivalScore));
@@ -128,18 +129,18 @@ async function render(o){
   // topo: ícone + marca
   if(icon){x.save();x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=30;x.shadowOffsetY=10;x.drawImage(icon,540-62,70,124,124);x.restore()}
   const ws=fit('FRUIT BREAK',900,124,900,FB);title3D('FRUIT BREAK',540,352,ws,['#ffffff','#cfe7ff'],'#0f4d86',16,'rgba(80,170,255,.7)');
-  x.fillStyle='#9fd6ff';x.font=`800 30px ${FN}`;x.textAlign='center';spaced('QUEBRE AS FRUTAS. SUBA NO RANKING.',540,412,5);
+  x.fillStyle='#9fd6ff';x.font=`800 30px ${FN}`;x.textAlign='center';spaced(copy.tag,540,412,5);
 
   // medalha + resultado
   medal(kind,540,660,th,icon);
   const ts=fit(th.title,920,150,900,FB);title3D(th.title,540,930,ts,th.face,th.depth,16,rgb(th.main,1,.85));
   if(o.subtitle){x.font=`800 36px ${FN}`;const tw=Math.min(940,x.measureText(o.subtitle).width+80);rr(540-tw/2,968,tw,70,35);x.fillStyle='rgba(255,255,255,.13)';x.fill();x.strokeStyle='rgba(255,255,255,.25)';x.lineWidth=3;x.stroke();x.fillStyle='#fff';x.textAlign='center';x.fillText(o.subtitle,540,1015)}
-  x.fillStyle='rgba(255,255,255,.7)';x.font=`800 26px ${FN}`;spaced(o.hasRival?'DESAFIO RANQUEADO  •  30 SEGUNDOS':'PARTIDA RANQUEADA  •  30 SEGUNDOS',540,1100,5);
+  x.fillStyle='rgba(255,255,255,.7)';x.font=`800 26px ${FN}`;spaced(o.hasRival?copy.ranked:copy.casual,540,1100,5);
 
   // placar
   const cy=1150,cw=440,ch=450;
-  playerCard(70,cy,cw,ch,{side:'me',name:o.myName||'VOCÊ',score:o.myScore,rank:o.myRank,winner:!!o.won});
-  playerCard(W-70-cw,cy,cw,ch,{side:'rival',name:o.hasRival?(o.rivalName||'DESAFIANTE'):'—',score:o.hasRival?o.rivalScore:'—',rank:o.hasRival?o.rivalRank:'',winner:o.hasRival&&!o.won&&!o.tied});
+  playerCard(70,cy,cw,ch,{side:'me',name:o.myName||copy.you,score:o.myScore,rank:o.myRank,winner:!!o.won});
+  playerCard(W-70-cw,cy,cw,ch,{side:'rival',name:o.hasRival?(o.rivalName||copy.challenger):'—',score:o.hasRival?o.rivalScore:'—',rank:o.hasRival?o.rivalRank:'',winner:o.hasRival&&!o.won&&!o.tied});
   x.save();x.translate(540,cy+ch/2-10);x.shadowColor='rgba(255,200,60,.8)';x.shadowBlur=30;const vg=x.createLinearGradient(0,-60,0,60);vg.addColorStop(0,'#fff0a0');vg.addColorStop(1,'#f5b92b');x.fillStyle=vg;x.beginPath();x.arc(0,0,60,0,6.283);x.fill();x.shadowBlur=0;x.lineWidth=6;x.strokeStyle='#fff';x.stroke();x.fillStyle='#2a3558';x.font=`900 56px ${FB}`;x.textAlign='center';x.fillText('VS',0,20);x.restore();
 
   // chamada para jogar
@@ -149,7 +150,7 @@ async function render(o){
   x.save();rr(70,by,940,140,40);x.clip();x.fillStyle='rgba(255,255,255,.16)';x.beginPath();x.ellipse(540,by-30,520,70,0,0,6.283);x.fill();x.restore();
   if(icon)x.drawImage(icon,96,by+22,96,96);
   x.textAlign='center';x.fillStyle='#fff';x.shadowColor='rgba(0,40,100,.45)';x.shadowBlur=6;
-  const cs=fit('JOGUE GRÁTIS  •  ENTRE NO RANKING',700,40,900,FB);x.font=`900 ${cs}px ${FB}`;x.fillText('JOGUE GRÁTIS  •  ENTRE NO RANKING',610,by+66);
+  const cs=fit(copy.cta,700,40,900,FB);x.font=`900 ${cs}px ${FB}`;x.fillText(copy.cta,610,by+66);
   x.shadowBlur=0;x.font=`800 30px ${FN}`;x.fillStyle='rgba(255,255,255,.95)';x.fillText(o.url||'coelho-anon.github.io/Block-Break',610,by+112);
 
   return new Promise((res,rej)=>cv.toBlob(b=>b?res(b):rej(new Error('Não foi possível gerar a imagem')),'image/jpeg',.92));
