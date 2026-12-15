@@ -29,8 +29,10 @@ jobs:
       - name: Prepare game files
         run: |
           mkdir -p _site/supabase/migrations
-          cp index.html Frutinhas.html nickname-filter.js COMPETICOES.md manifest.webmanifest sw.js break-fruit-icon.svg break-fruit-icon-192.png _site/
-          cp -R pacote-sons-boliviano pacote-sons-boliviano-v2 sounds _site/
+          cp index.html Frutinhas.html i18n.js loader.js ranking.js share-card.js nickname-filter.js COMPETICOES.md manifest.webmanifest sw.js break-fruit-icon.svg break-fruit-icon-192.png break-fruit-icon-512.png install-break-fruit.svg _site/
+          for dir in pacote-sons-boliviano pacote-sons-boliviano-v2 sounds; do
+            if [ -d "$dir" ]; then cp -R "$dir" _site/; fi
+          done
           cp supabase/migrations/*.sql _site/supabase/migrations/
           touch _site/.nojekyll
 
