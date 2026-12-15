@@ -4,7 +4,6 @@
 <link rel="icon" type="image/svg+xml" href="./break-fruit-icon.svg">
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#102b55">
-<meta name="claude:search" content="Jogo casual de combinar e quebrar blocos de frutas: toque em grupos de 3 ou mais frutas iguais e conectadas para quebrá-las. Visual arredondado em azul, verde, amarelo e roxo, com tremor de tela, partículas, luzes, zoom em combos e barra de progresso por fase. Parecido com jogos collapse e match-3.">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@800;900&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#fff;--tx:#3c3c3c;--track:#e5e5e5;--board:#e3f4f8;--boardB:#b7dbe6;--mut:#8a9aa1;--shade:rgba(19,31,36,.34);--ch:calc(100vh - 24px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
@@ -347,11 +346,11 @@ body.install-prompt-open .ov{padding-bottom:calc(108px + env(safe-area-inset-bot
 
 
 </style>
-<style></style>
 </head><body>
 <div id="bgG" class="bgg"></div><div id="bgR" class="bgg"></div>
 
 <div id="fb-loader" role="status" aria-label="Carregando Break Fruit"><canvas id="fb-c"></canvas></div>
+<script src="./audio-data.js"></script>
 <script src="./i18n.js"></script>
 <script src="./loader.js"></script>
 <script src="./ranking.js"></script>
@@ -385,27 +384,74 @@ window.fbReady=new Promise(resolve=>{
 
 /* PWA + instalação Android */
 let deferredBreakFruitInstall=null;
-const isAndroidDevice=/Android/i.test(navigator.userAgent);
-const MUSIC_TRACKS={
- huayno:new Audio('./pacote-sons-boliviano/musica/01_huayno_alegre.wav'),
- saya:new Audio('./pacote-sons-boliviano-v2/musica/02_saya_reta_final_7.5s_loop.wav'),
- tinku:new Audio('./pacote-sons-boliviano-v2/musica/03_tinku_embate_5s.wav'),
- tonada:new Audio('./pacote-sons-boliviano-v2/musica/04_tonada_resultado_30s_loop.wav')
-};
-Object.entries(MUSIC_TRACKS).forEach(([name,a])=>{a.loop=name!=='tinku';a.preload='none';a.volume=1});
+/* ===== Áudio =====
+   Todos os sons vêm de audio-data.js (base64 embutido) e são decodificados pelo Web Audio.
+   Não usa fetch() nem <audio src>, então funciona igual abrindo o zip direto (file://),
+   no GitHub Pages e no Crazy Games. Para trocar sons: python3 build-audio.py */
+const AUDIO_DATA=window.BB_AUDIO||{},AUDIO_ALIAS=window.BB_AUDIO_ALIAS||{};
+const decodedAudio={};
+let audioCtx=null;
+function getAudioContext(){if(audioCtx)return audioCtx;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;audioCtx=new AC();return audioCtx}
+function b64ToBuffer(b64){const bin=atob(b64),n=bin.length,u=new Uint8Array(n);for(let i=0;i<n;i++)u[i]=bin.charCodeAt(i);return u.buffer}
+function decodeAudio(ctx,key){
+ key=AUDIO_ALIAS[key]||key;
+ if(decodedAudio[key])return decodedAudio[key];
+ const b64=AUDIO_DATA[key];
+ if(!b64){console.warn('Som não encontrado em audio-data.js:',key);return decodedAudio[key]=Promise.resolve(null)}
+ return decodedAudio[key]=new Promise((ok,fail)=>{const p=ctx.decodeAudioData(b64ToBuffer(b64),ok,fail);if(p&&p.catch)p.catch(()=>{})})
+  .catch(err=>{delete decodedAudio[key];console.warn('Falha ao decodificar o som '+key+':',err);return null});
+}
+
+/* Música: cada faixa é um AudioBuffer em loop (sem emenda). A classe imita o mínimo de um <audio>
+   (play/pause/paused/currentTime/ended) para o resto do jogo não precisar mudar. */
 let musicEnabled=true;try{musicEnabled=localStorage.getItem('break-fruit-music')!=='off'}catch(e){}
-let activeMusic='',musicFadeToken=0,musicStopping=false,musicContext=null;
+let activeMusic='',musicContext=null;
 const musicNodes={};
+class MusicTrack{
+ constructor(name,key,loop){this.name=name;this.key=key;this.loop=loop;this.src=null;this.startedAt=0;this.offset=0;this.dur=0;this.playing=false;this.token=0;this.onEnded=[]}
+ get paused(){return !this.playing}
+ addEventListener(type,fn){if(type==='ended')this.onEnded.push(fn)}
+ set currentTime(v){this.offset=v||0;if(this.src)this._begin()}
+ async play(){
+  const ctx=musicContext;if(!ctx)throw new Error('Web Audio indisponível');
+  this.playing=true;const tok=++this.token;
+  try{
+   const buf=await decodeAudio(ctx,this.key);
+   if(tok!==this.token)return;
+   if(!buf)throw new Error('faixa indisponível');
+   if(ctx.state!=='running'){
+    try{await Promise.race([ctx.resume(),new Promise(r=>setTimeout(r,250))])}catch(e){}
+    if(tok!==this.token)return;
+    if(ctx.state!=='running')throw new Error('áudio aguardando o primeiro toque');
+   }
+   this._begin(buf);
+  }catch(err){if(tok===this.token)this.playing=false;throw err}
+ }
+ pause(){
+  if(this.src&&musicContext&&this.dur)this.offset=(musicContext.currentTime-this.startedAt)%this.dur;
+  this.playing=false;this.token++;this._end();
+ }
+ _begin(buf){
+  const ctx=musicContext,node=musicNodes[this.name];
+  buf=buf||this.buf;if(!ctx||!node||!buf)return;
+  this._end();this.buf=buf;this.dur=buf.duration;
+  const src=ctx.createBufferSource();src.buffer=buf;src.loop=this.loop;src.connect(node.gain);
+  const off=this.offset>=0&&this.offset<buf.duration?this.offset:0;
+  src.onended=()=>{if(this.src!==src)return;this.src=null;this.playing=false;this.offset=0;this.onEnded.forEach(fn=>fn())};
+  this.src=src;this.startedAt=ctx.currentTime-off;src.start(0,off);
+ }
+ _end(){if(!this.src)return;const s0=this.src;this.src=null;s0.onended=null;try{s0.stop()}catch(e){}try{s0.disconnect()}catch(e){}}
+}
+const MUSIC_TRACKS={
+ huayno:new MusicTrack('huayno','music_huayno',true),
+ tinku:new MusicTrack('tinku','music_tinku',false),
+ tonada:new MusicTrack('tonada','music_tonada',true)
+};
 function initMusicAudio(){
  if(musicContext)return;
- const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
- musicContext=new AC();
- Object.entries(MUSIC_TRACKS).forEach(([name,a])=>{
-  const source=musicContext.createMediaElementSource(a),filter=musicContext.createBiquadFilter(),gain=musicContext.createGain();
-  filter.type='lowpass';filter.frequency.value=22000;filter.Q.value=.7;gain.gain.value=0;
-  source.connect(filter);filter.connect(gain);gain.connect(musicContext.destination);
-  musicNodes[name]={filter,gain};
- });
+ const ctx=getAudioContext();if(!ctx)return;
+ musicContext=ctx;
+ Object.keys(MUSIC_TRACKS).forEach(name=>{const gain=ctx.createGain();gain.gain.value=0;gain.connect(ctx.destination);musicNodes[name]={gain}});
 }
 function updateMusicButton(){const b=document.getElementById('musicToggle');if(!b)return;b.classList.toggle('off',!musicEnabled);b.textContent=musicEnabled?'♫':'♪';b.title=musicEnabled?'Música ligada':'Música desligada';b.setAttribute('aria-label',musicEnabled?'Desativar música':'Ativar música')}
 function fadeMusic(name){
@@ -417,27 +463,17 @@ function fadeMusic(name){
   musicContext.resume().catch(()=>{});
   const now=musicContext.currentTime;
   Object.entries(MUSIC_TRACKS).forEach(([track,a])=>{
-   const node=musicNodes[track];
-   node.gain.gain.cancelScheduledValues(now);node.filter.frequency.cancelScheduledValues(now);
-   node.gain.gain.setValueAtTime(track===name?.26:0,now);
-   node.filter.frequency.setValueAtTime(22000,now);
-   if(track!==name){a.pause();a.currentTime=0;}
+   const g=musicNodes[track].gain.gain;
+   g.cancelScheduledValues(now);g.setValueAtTime(track===name?.26:0,now);
+   if(track!==name){a.pause();a.currentTime=0}
   });
- }else{
-  Object.entries(MUSIC_TRACKS).forEach(([track,a])=>{if(track!==name){a.pause();a.currentTime=0;}});
-  next.volume=.26;
  }
- musicStopping=false;musicFadeToken++;activeMusic=name;next.currentTime=0;
+ activeMusic=name;next.currentTime=0;
  next.play().catch(()=>{if(activeMusic===name)activeMusic=''});
 }
 function stopGameMusic(){
- musicFadeToken++;musicStopping=false;
  Object.entries(MUSIC_TRACKS).forEach(([name,a])=>{
-  if(musicContext){
-   const node=musicNodes[name],now=musicContext.currentTime;
-   node.gain.gain.cancelScheduledValues(now);node.gain.gain.setValueAtTime(0,now);
-   node.filter.frequency.cancelScheduledValues(now);node.filter.frequency.setValueAtTime(22000,now);
-  }
+  if(musicContext){const g=musicNodes[name].gain.gain,now=musicContext.currentTime;g.cancelScheduledValues(now);g.setValueAtTime(0,now)}
   a.pause();a.currentTime=0;
  });
  activeMusic='';
@@ -447,42 +483,27 @@ MUSIC_TRACKS.tinku.addEventListener('ended',()=>{if(activeMusic==='tinku'&&music
 document.getElementById('musicToggle')?.addEventListener('click',toggleGameMusic);
 updateMusicButton();
 
-/* Efeitos sonoros: buffers preparados antecipadamente e mixagem independente. */
-const SFX_BASE='./sounds/';
+/* Efeitos sonoros: buffers preparados antecipadamente e mixagem independente.
+   Valor = chave do som em audio-data.js (vários efeitos podem compartilhar o mesmo som). */
 const SFX_FILES={
- bubble:'Bubble_Pop_Combo.ogg',block:'Lock.wav',click:'Button_Pressed.wav',count:'Dialogue_Blip.wav',points:'Currency.wav',go:'Confirm.wav',loss:'Failure.wav',impact:'Warning.wav',charge:'Lock.wav',full:'Success.wav',rain:'Unlock.wav',bomb:'Purchase.wav',created:'Confirm.wav',line:'Lock.wav',fury:'Dialogue_Expression.wav',record:'Success.wav',timerEnd:'Warning.wav',timer:'Dialogue_Blip.wav',invalid:'Cancel.wav',win:'Success.wav',whoosh:'Menu_Open.wav',menuClose:'Menu_Close.wav',pause:'Pause.wav',unpause:'Unpause.wav',
- merge1:'./pacote-sons-boliviano/sfx/quebrar_1.wav',merge2:'./pacote-sons-boliviano/sfx/quebrar_2.wav',merge3:'./pacote-sons-boliviano/sfx/quebrar_3.wav',merge4:'./pacote-sons-boliviano/sfx/quebrar_4.wav',merge5:'./pacote-sons-boliviano/sfx/quebrar_5.wav',
- special1:'./pacote-sons-boliviano-v2/sfx/quebrar_1.wav',special2:'./pacote-sons-boliviano-v2/sfx/quebrar_2.wav',special3:'./pacote-sons-boliviano-v2/sfx/quebrar_3.wav',special4:'./pacote-sons-boliviano-v2/sfx/quebrar_4.wav',special5:'./pacote-sons-boliviano-v2/sfx/quebrar_5.wav'
+ click:'Button_Pressed',count:'Dialogue_Blip',timer:'Dialogue_Blip',points:'Currency',
+ go:'Confirm',created:'Confirm',combo:'Confirm',loss:'Failure',impact:'Warning',timerEnd:'Warning',
+ charge:'Lock',line:'Lock',full:'Success',record:'Success',win:'Success',rain:'Unlock',bomb:'Purchase',
+ fury:'Dialogue_Expression',invalid:'Cancel',whoosh:'Menu_Open',
+ merge1:'merge1',merge2:'merge2',merge3:'merge3',merge4:'merge4',merge5:'merge5',
+ special1:'special1',special2:'special2',special3:'special3',special4:'special4',special5:'special5'
 };
 let sfxEnabled=true;try{sfxEnabled=localStorage.getItem('break-fruit-sfx')!=='off'}catch(e){}
 let sfxContext=null,sfxMaster=null;const sfxBuffers={},sfxLoading={};
-function initSfxAudio(){if(sfxContext)return sfxContext;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;sfxContext=new AC();sfxMaster=sfxContext.createGain();sfxMaster.gain.value=.40;sfxMaster.connect(sfxContext.destination);return sfxContext}
-function unlockSfx(){const ctx=initSfxAudio();if(ctx&&ctx.state==='suspended')ctx.resume().catch(err=>console.warn('Não foi possível ativar os efeitos sonoros:',err))}
-function loadSfx(key){if(sfxBuffers[key]||sfxLoading[key])return sfxLoading[key];const ctx=initSfxAudio();if(!ctx||!SFX_FILES[key])return Promise.resolve();sfxLoading[key]=fetch(SFX_FILES[key].startsWith('./')?SFX_FILES[key]:SFX_BASE+SFX_FILES[key]).then(response=>{if(!response.ok)throw new Error('HTTP '+response.status+' ao carregar '+SFX_FILES[key]);return response.arrayBuffer()}).then(data=>ctx.decodeAudioData(data)).then(buffer=>{sfxBuffers[key]=buffer;delete sfxLoading[key];return buffer}).catch(err=>{delete sfxLoading[key];console.warn('Falha ao preparar efeito sonoro '+key+':',err);return null});return sfxLoading[key]}
-function preloadSfx(){initSfxAudio();Object.keys(SFX_FILES).forEach(loadSfx)}
+function initSfxAudio(){if(sfxContext)return sfxContext;const ctx=getAudioContext();if(!ctx)return null;sfxContext=ctx;sfxMaster=ctx.createGain();sfxMaster.gain.value=.40;sfxMaster.connect(ctx.destination);return ctx}
+function unlockSfx(){const ctx=initSfxAudio();if(ctx&&ctx.state==='suspended')ctx.resume().catch(err=>console.warn('Não foi possível ativar o áudio:',err))}
+function loadSfx(key){if(sfxBuffers[key]||sfxLoading[key])return sfxLoading[key];const ctx=initSfxAudio();if(!ctx||!SFX_FILES[key])return Promise.resolve();return sfxLoading[key]=decodeAudio(ctx,SFX_FILES[key]).then(buffer=>{delete sfxLoading[key];if(buffer)sfxBuffers[key]=buffer;return buffer})}
+function preloadSfx(){const ctx=initSfxAudio();Object.keys(SFX_FILES).forEach(loadSfx);if(ctx)Object.values(MUSIC_TRACKS).forEach(t=>decodeAudio(ctx,t.key))}
 function playSfxBuffer(key,volume){if(window.__fbLoading)return;const ctx=sfxContext,buffer=sfxBuffers[key];if(!ctx||!buffer||!sfxEnabled)return;if(ctx.state==='suspended')ctx.resume().catch(()=>{});const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=buffer;gain.gain.value=Math.max(0,Math.min(1,volume));source.connect(gain);gain.connect(sfxMaster);source.start(ctx.currentTime)}
 function playSfx(key,volume=.72){if(window.__fbLoading||!sfxEnabled||!SFX_FILES[key])return;if(!sfxBuffers[key]){loadSfx(key);return}playSfxBuffer(key,volume)}
 function playMergeSound(groupSize,isSpecial){
  const tier=Math.max(1,Math.min(5,Math.floor((Math.max(3,groupSize)-3)/1)+1));
  playSfx((isSpecial?'special':'merge')+tier,isSpecial ? .88 : .78);
-}
-function playBubbleCombo(groupSize,comboLevel){
- if(window.__fbLoading)return;
- const ctx=sfxContext,buffer=sfxBuffers.bubble;if(!ctx||!buffer||!sfxEnabled)return;
- if(ctx.state==='suspended')ctx.resume().catch(()=>{});
- const tier=Math.max(0,Math.min(7,(comboLevel||0)-1));
- const sizeBoost=Math.max(0,Math.min(5,(groupSize||3)-3));
- const rate=.92+sizeBoost*.035+tier*.115,start=ctx.currentTime;
- const source=ctx.createBufferSource(),gain=ctx.createGain();
- source.buffer=buffer;source.playbackRate.setValueAtTime(Math.min(1.9,rate),start);
- gain.gain.setValueAtTime(Math.min(.9,.68+tier*.025),start);
- source.connect(gain);gain.connect(sfxMaster);source.start(start);
- if(tier>=1){
-  const echo=ctx.createBufferSource(),echoGain=ctx.createGain();
-  echo.buffer=buffer;echo.playbackRate.setValueAtTime(Math.min(2.05,rate*1.48),start+.055);
-  echoGain.gain.setValueAtTime(.2+Math.min(.12,tier*.02),start+.055);
-  echo.connect(echoGain);echoGain.connect(sfxMaster);echo.start(start+.055);
- }
 }
 function playRaceStinger(kind){
  if(window.__fbLoading)return;
@@ -526,9 +547,6 @@ let szKey='',lastAct=performance.now(),TF=null,noMoveAt=0;const IDLE=3000;
 function size(){const bw=$('bw'),aw=bw.clientWidth,ah=bw.clientHeight;if(!aw||!ah)return;const hudH=0,sc=Math.min((aw-20)/COLS,(ah-hudH-32)/ROWS);S=Math.max(12,Math.min(96,Math.floor(sc)));dpr=Math.min(lowPower?1.35:2,devicePixelRatio||1);const key=S+'|'+dpr;if(key===szKey){rkFix&&rkFix();return}szKey=key;W=S*COLS;H=S*ROWS;M=Math.round(S*1.05);cv.width=Math.round((W+2*M)*dpr);cv.height=Math.round((H+2*M)*dpr);cv.style.width=W+2*M+'px';cv.style.height=H+2*M+'px';cv.style.left=cv.style.top=10-M+'px';$('sp').style.width=W+'px';$('sp').style.height=H+'px';$('board').style.width=(W+20)+'px';$('board').style.height=(H+20)+'px';fx=W/2;fy=H/2;rkFix&&rkFix()}
 const nt=(k,y,c)=>({k,y,c,vy:0,sc:.6,sq:0,wob:0,gl:0,ox:0,oy:0,kx:0,ky:0,nw:1,hot:0,shine:0});
 function init(){for(let c=0;c<COLS;c++){g[c]=[];for(let r=0;r<ROWS;r++)g[c][r]=nt(rk(),r-ROWS-1,c)}}
-function ensure(){if(hasMove())return;const nw=[];g.forEach((col,c)=>col.forEach((t,r)=>t.nw&&nw.push([c,r])));if(!nw.length)nw.push([rk()%COLS,0]);
-for(const[c,r]of nw)for(let k=0;k<C.length;k++){const o=g[c][r].k;g[c][r].k=k;if(group(c,r).length>2)return;g[c][r].k=o}
-const c=nw[0][0],k=g[c][0].k;for(let b=0;b<3;b++)g[c][b].k=k}
 function mark(){let found=false;g.forEach(col=>col.forEach(t=>{t.hot=0;t.shine=0;t.link=0}));const seen=new Set();for(let c=0;c<COLS;c++)for(let r=0;r<ROWS;r++){const id=c*99+r;if(seen.has(id))continue;const gr=group(c,r);if(gr.length>2){found=true;gr.forEach(([a,b])=>{seen.add(a*99+b);g[a][b].hot=1});const [a,b]=gr[(c*7+r*3)%gr.length];g[a][b].shine=1}}g.forEach((col,c)=>col.forEach((t,r)=>{if(t.pw)[[1,0],[-1,0],[0,1],[0,-1]].forEach(([u,v])=>{const q=g[c+u]&&g[c+u][r+v];if(q&&q.pw)t.link=1})}));moveAvailable=found;boardDirty=false}
 const J=n=>{const v=Math.sin(n)*43758.5;return v-Math.floor(v)-.5};
 function area(c,r,big){const t=g[c][r],o=[],e=big?1:0,inb=(a,b)=>a>=0&&b>=0&&a<COLS&&b<ROWS;if(t.pw==='cross'){for(let a=0;a<COLS;a++)if(inb(a,r))o.push([a,r]);for(let b=0;b<ROWS;b++)if(inb(c,b))o.push([c,b])}else if(t.pw==='nova'){for(let a=c-2-e;a<=c+2+e;a++)for(let b=r-2-e;b<=r+2+e;b++)if(inb(a,b)&&Math.abs(a-c)+Math.abs(b-r)<=2+e)o.push([a,b])}else if(t.pw==='row'){for(let b=r-e;b<=r+e;b++)for(let a=0;a<COLS;a++)if(inb(a,b))o.push([a,b])}else if(t.pw==='col'){for(let a=c-e;a<=c+e;a++)for(let b=0;b<ROWS;b++)if(inb(a,b))o.push([a,b])}else if(t.pw==='bomb'){const z=1+e;for(let a=c-z;a<=c+z;a++)for(let b=r-z;b<=r+z;b++)if(inb(a,b))o.push([a,b])}else for(let a=0;a<COLS;a++)for(let b=0;b<ROWS;b++)if(g[a][b].k===t.k||a===c&&b===r||big&&Math.abs(a-c)<2&&Math.abs(b-r)<2)o.push([a,b]);return o}
@@ -706,7 +724,6 @@ if(b.zig)for(let i=1;i<6;i++){const u=i/6,j=J(ei*9.1+i*3.7+Math.floor(performanc
 x.globalAlpha=1;return b.l>0});
 x.globalCompositeOperation='source-over';
 if(inten>.002){inten=Math.max(0,inten-.025*k);$('blur').style.opacity=String(inten*.75);const a=Math.round(inten*120).toString(16).padStart(2,'0');$('edge').style.boxShadow=`inset 0 0 ${18+inten*35}px ${inten*10}px ${ec}${a}`}}
-let waited=0;
 function loop(now){if(document.hidden){loopActive=false;return}const k=Math.min(3,(now-last)/16.7);last=now;draw(now,k);orbs(k);if(!busy()&&!moveAvailable&&!g.some(c=>c.some(t=>t.pw))){if(!noMoveAt)noMoveAt=now;if(mode!=='rank'||now-noMoveAt>=800){shuffle();noMoveAt=0}}else noMoveAt=0;spd=Math.max(0,spd-.0035*k);heat=Math.max(0,heat-.0008*k);hud(now);
 requestAnimationFrame(loop)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){Object.values(MUSIC_TRACKS).forEach(a=>a.pause())}else{musicContext?.resume().catch(()=>{});if(musicEnabled&&activeMusic)MUSIC_TRACKS[activeMusic].play().catch(()=>{})}if(!document.hidden&&!loopActive){loopActive=true;last=performance.now();requestAnimationFrame(loop)}});
