@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Break Fruit</title>
 <link rel="icon" type="image/svg+xml" href="./break-fruit-icon.svg">
@@ -96,6 +96,16 @@ button:focus-visible{outline:3px solid #ffc800;outline-offset:3px}
 .row.in{opacity:1;transform:none}
 .row span:last-child{color:#58cc02}
 .tot{font-size:clamp(30px,7vh,46px);color:#ffc800;text-shadow:0 4px 0 #e0a800;margin:clamp(2px,1vh,8px) 0}
+
+.lang-picker{position:relative;width:100%;margin:0 0 8px;text-align:left;z-index:5}
+.lang-toggle{display:flex;align-items:center;gap:10px;width:100%;min-height:54px;padding:8px 13px;border:2px solid var(--track);border-radius:15px;background:var(--track);color:var(--tx);box-shadow:none;text-align:left;letter-spacing:0;font:800 13px Nunito,sans-serif}
+.lang-toggle:active{transform:none;box-shadow:none;filter:brightness(.97)}
+.lang-flags{display:flex;align-items:center;gap:5px;white-space:nowrap;font-size:19px}.lang-arrow{font-size:13px;color:var(--mut)}
+.lang-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:1px}.lang-copy strong{font-size:13px;font-weight:900}.lang-copy small{font-size:11px;color:var(--mut);font-weight:800}
+.lang-chevron{font-size:18px;color:var(--mut)}
+.lang-options{position:absolute;top:calc(100% + 6px);left:0;right:0;padding:6px;border:2px solid var(--track);border-radius:15px;background:var(--bg);box-shadow:0 8px 22px rgba(0,0,0,.18);z-index:20}
+.lang-options[hidden]{display:none}.lang-options button{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border-radius:10px;background:transparent;color:var(--tx);box-shadow:none;text-align:left;letter-spacing:0;font:800 14px Nunito,sans-serif}
+.lang-options button:active{transform:none;box-shadow:none}.lang-options button.selected{background:var(--track)}.lang-options button>span:first-child{font-size:20px}.lang-options button b{flex:1}.lang-check{color:#1cb0f6;font-size:16px}
 .card input{width:100%;font:900 18px Nunito,sans-serif;padding:13px;border-radius:14px;border:2px solid var(--track);background:transparent;color:var(--tx);text-align:center;margin:6px 0 4px}
 .card input:focus{outline:none;border-color:#1cb0f6}
 .err{color:#ff4b4b;font-size:13px;min-height:18px;margin-bottom:6px}
@@ -338,6 +348,7 @@ body.install-prompt-open .ov{padding-bottom:calc(108px + env(safe-area-inset-bot
 <div id="bgG" class="bgg"></div><div id="bgR" class="bgg"></div>
 
 <div id="fb-loader" role="status" aria-label="Carregando Break Fruit"><canvas id="fb-c"></canvas></div>
+<script src="./i18n.js"></script>
 <script src="./loader.js"></script>
 <script src="./ranking.js"></script>
 <script src="./share-card.js" defer></script>
@@ -700,7 +711,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 let pname='';try{pname=localStorage.getItem('frutinhas-name')||'';localStorage.removeItem('frutinhas-best')}catch(e){}
 let finTok=0,rkFix=null,dnDown=0,cfDown=0;
-const fmt=n=>Number(n||0).toLocaleString('pt-BR'),fmtPts=n=>fmt(Math.round(Number(n||0))),small=()=>matchMedia('(max-height:520px)').matches;
+const fmt=n=>Number(n||0).toLocaleString(window.BreakFruitI18n?.getLocale?.()||'en-US'),fmtPts=n=>fmt(Math.round(Number(n||0))),small=()=>matchMedia('(max-height:520px)').matches;
 const XSVG='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 function showCard(h,cls){const cd=$('card');rkFix=null;cd.className='card'+(cls?' '+cls:'');cd.innerHTML=h;const b=document.createElement('button');b.type='button';b.className='xb';b.setAttribute('aria-label','Fechar janela');b.innerHTML=XSVG;b.onclick=requestClose;cd.prepend(b);$('ov').classList.add('show');document.getElementById('installBreakFruit')?.remove();document.body.classList.remove('install-prompt-open');if(h.includes('id="cnt"')&&window.breakFruitInstallAvailable){const ib=document.createElement('button');ib.type='button';ib.id='installBreakFruit';ib.setAttribute('aria-label','Instalar Break Fruit');ib.innerHTML='<img class="install-logo" src="./install-break-fruit.svg" alt="Break Fruit" decoding="async"><span class="install-action"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>INSTALAR</span>';ib.classList.add('show');ib.addEventListener('click',installBreakFruitApp);document.body.classList.add('install-prompt-open');document.body.appendChild(ib)}cd.animate([{transform:'scale(.7)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:350,easing:'cubic-bezier(.3,1.6,.5,1)'})}
 function hideConfirm(){$('cf').classList.remove('show')}
@@ -715,7 +726,7 @@ $('cf').addEventListener('pointerdown',e=>{cfDown=e.target===$('cf')});
 $('cf').addEventListener('click',e=>{if(e.target===$('cf')&&cfDown)hideConfirm();cfDown=0});
 addEventListener('keydown',e=>{if(e.key==='Escape')requestClose()});
 function saveName(v){const e=okName(v);if(e){$('er').textContent=e;$('nm').animate([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'none'}],200);return 0}pname=v.trim();try{localStorage.setItem('frutinhas-name',pname)}catch(e){}return 1}
-function askName(){showCard(`<h2>Quem vai jogar?</h2><p>Seu nome aparece no ranking.</p><input id="nm" maxlength="12" placeholder="Seu nome" autocomplete="off"><div class="err" id="er"></div><button id="ok">Bora jogar!</button>`);const go=()=>{if(saveName($('nm').value)){$('ov').classList.remove('show');beginRankChallenge()}};$('ok').onclick=go;$('nm').onkeydown=e=>{if(e.key==='Enter')go()}}
+function askName(){showCard(`<h2>Quem vai jogar?</h2><p>Seu nome aparece no ranking.</p>${window.BreakFruitI18n.pickerMarkup()}<input id="nm" maxlength="12" placeholder="Seu nome" autocomplete="off"><div class="err" id="er"></div><button id="ok">Bora jogar!</button>`);window.BreakFruitI18n.setupPicker();const go=()=>{if(saveName($('nm').value)){$('ov').classList.remove('show');beginRankChallenge()}};$('ok').onclick=go;$('nm').onkeydown=e=>{if(e.key==='Enter')go()}}
 const SUPABASE_URL='https://dcuikoeqxkuprjaonbdp.supabase.co',SUPABASE_KEY='sb_publishable_ClyCrw25sd5Iih6jQ7QIqA_QFtv1CgH';
 let racePersonalBest=0,savingRun=null;
 /* Ranking: todo acesso ao servidor passa por ranking.js (funções validadas no Supabase; nada é gravado direto na tabela). */
