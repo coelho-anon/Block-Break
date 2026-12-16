@@ -772,17 +772,27 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 let pname='';try{pname=localStorage.getItem('frutinhas-name')||'';localStorage.removeItem('frutinhas-best')}catch(e){}
 let finTok=0,rkFix=null,dnDown=0,cfDown=0;
+let resultScreenActive=false,resultCountReady=false;
 const fmt=n=>Number(n||0).toLocaleString(window.BreakFruitI18n?.getLocale?.()||'en-US'),fmtPts=n=>fmt(Math.round(Number(n||0))),small=()=>matchMedia('(max-height:520px)').matches;
 const XSVG='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 function showCard(h,cls){const cd=$('card');rkFix=null;cd.className='card'+(cls?' '+cls:'');cd.innerHTML=h;const b=document.createElement('button');b.type='button';b.className='xb';b.setAttribute('aria-label','Fechar janela');b.innerHTML=XSVG;b.onclick=requestClose;cd.prepend(b);$('ov').classList.add('show');document.getElementById('installBreakFruit')?.remove();document.body.classList.remove('install-prompt-open');if(h.includes('id="cnt"')&&window.breakFruitInstallAvailable){const ib=document.createElement('button');ib.type='button';ib.id='installBreakFruit';ib.setAttribute('aria-label','Instalar Break Fruit');ib.innerHTML='<img class="install-logo" src="./install-break-fruit.svg" alt="Break Fruit" decoding="async"><span class="install-action"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>INSTALAR</span>';ib.classList.add('show');ib.addEventListener('click',installBreakFruitApp);document.body.classList.add('install-prompt-open');document.body.appendChild(ib)}cd.animate([{transform:'scale(.7)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:350,easing:'cubic-bezier(.3,1.6,.5,1)'})}
 function hideConfirm(){$('cf').classList.remove('show')}
+function showFinishConfirm(){
+ const tr=window.BreakFruitI18n?.translate||((v)=>v);
+ $('cfc').innerHTML='<h2>'+tr('Começar outra partida?')+'</h2><p>'+tr('Deseja iniciar uma nova partida?')+'</p><div class="btns"><button type="button" class="bs" id="cancelNext">'+tr('Não')+'</button><button type="button" id="confirmNext">'+tr('Sim, jogar!')+'</button></div>';
+ $('cf').classList.add('show');
+ $('cancelNext').onclick=hideConfirm;
+ $('confirmNext').onclick=()=>{hideConfirm();resultScreenActive=false;resultCountReady=false;finTok++;$('ov').classList.remove('show');beginRankChallenge()};
+}
 function hideCard(){hideConfirm();$('ov').classList.remove('show');document.getElementById('installBreakFruit')?.remove();document.body.classList.remove('install-prompt-open');rkFix=null;
 if(mode==='rank'){over=0;beginRankChallenge()}
 }
 
-function requestClose(){if($('cf').classList.contains('show')){hideConfirm();return}if(!$('ov').classList.contains('show'))return;hideCard()}
+function requestClose(source){if($('cf').classList.contains('show')){hideConfirm();return}if(!$('ov').classList.contains('show'))return;
+ if(resultScreenActive){if(source==='outside'&&resultCountReady)showFinishConfirm();return}
+ hideCard()}
 $('ov').addEventListener('pointerdown',e=>{dnDown=e.target===$('ov')});
-$('ov').addEventListener('click',e=>{if(e.target===$('ov')&&dnDown)requestClose();dnDown=0});
+$('ov').addEventListener('click',e=>{if(e.target===$('ov')&&dnDown)requestClose('outside');dnDown=0});
 $('cf').addEventListener('pointerdown',e=>{cfDown=e.target===$('cf')});
 $('cf').addEventListener('click',e=>{if(e.target===$('cf')&&cfDown)hideConfirm();cfDown=0});
 addEventListener('keydown',e=>{if(e.key==='Escape')requestClose()});
@@ -836,7 +846,7 @@ function updateRaceVisual(){
  $('racePlayerLane').classList.toggle('lead',tot>ghost);$('raceRivalLane').classList.toggle('lead',ghost>tot);
  setRaceLane('raceRival','raceRivalTag',sec/29*100,(raceOpponent.nickname||'Rival')+' · #'+rivalRank,(raceOpponent.nickname||'R').slice(0,1).toUpperCase());
 }
-function finish(){fadeMusic('tonada');P=[];L=[];B=[];O.forEach(o=>o.el&&o.el.remove());O=[];CH=null;if(mode==='rank'&&t0g){const elapsed=Math.max(0,Math.min(GAME_SECONDS,(performance.now()-t0g)/1000));const last=scoreEvents[scoreEvents.length-1];if(!last||last.s!==tot)scoreEvents.push({t:Math.max(elapsed,last?.t||0),s:tot});}const tok=++finTok;
+function finish(){resultScreenActive=true;resultCountReady=false;fadeMusic('tonada');P=[];L=[];B=[];O.forEach(o=>o.el&&o.el.remove());O=[];CH=null;if(mode==='rank'&&t0g){const elapsed=Math.max(0,Math.min(GAME_SECONDS,(performance.now()-t0g)/1000));const last=scoreEvents[scoreEvents.length-1];if(!last||last.s!==tot)scoreEvents.push({t:Math.max(elapsed,last?.t||0),s:tot});}const tok=++finTok;
 const run={matchId,events:scoreEvents.slice(),score:0};
 const rows=[['🍓','Pontos da partida',tot,tot],['💥','Frutas quebradas',ST.br,Math.round(ST.br*.2)],['⚡','Especiais usados',ST.sp,ST.sp*15],['🔥','Maior grupo',ST.big,ST.big*2]];let total=0,i=0;
 showCard(`<div id="cnt"><h2>Fim de jogo!</h2><p>Hora da contagem…</p><div class="rows">${rows.map((r,j)=>`<div class="row" id="r${j}"><span>${r[0]} ${r[1]}: ${r[2]}</span><span>+0</span></div>`).join('')}</div><div class="tot" id="tt2">0</div></div><div id="res"></div>`);
@@ -860,7 +870,7 @@ const save=async()=>{
   else{FruitBreakRanking.savePending(run);setStatus('err','📡',c==='no_function'?'O servidor do jogo ainda não foi atualizado.':'Sem conexão. Sua partida ficou guardada e será enviada depois.',1)}
  }
 };
-const done=()=>{if(tok!==finTok)return;run.score=total;const best=Number(ls('frutinhas-best'))||0;if(total>best)playSfx('record',.9);
+const done=()=>{if(tok!==finTok)return;resultCountReady=true;run.score=total;const best=Number(ls('frutinhas-best'))||0;if(total>best)playSfx('record',.9);
 const rival=raceOpponent,rivalScore=rival?(Number(rival.score)||scoreAt(rival.score_events,GAME_SECONDS)||0):0,won=!!rival&&total>rivalScore,tied=!!rival&&total===rivalScore;
 lastChallengeScore=Number(total)||0;nextRivalDirection=won?'stronger':tied?'similar':'weaker';
 const outcome=document.createElement('section');outcome.id='challengeOutcome';outcome.className=rival?(tied?'neutral':won?'win':'loss'):'neutral';$('bgG').style.opacity=won?'.72':tied?'.28':'0';$('bgR').style.opacity=rival&&!won&&!tied?'.72':'0';const diff=Math.abs(total-rivalScore),diffText=!rival?'Sem comparação disponível.':tied?'Vocês terminaram empatados.':won?'Você venceu por '+fmtPts(diff)+' pontos.':'Faltaram '+fmtPts(diff)+' pontos para superar '+esc(rival.nickname||'o oponente')+'.';outcome.innerHTML='<div class="outcome-particles"></div><div class="outcome-glow"></div><h2>'+(rival?(won?'Vitória':tied?'Empate':'Derrota'):'Sem adversário')+'</h2><p class="outcome-scoreline">Você: <b>'+fmtPts(total)+'</b>　·　'+(rival?esc(rival.nickname||'Oponente')+': <b>'+fmtPts(rivalScore)+'</b>':'sem pontuação rival')+'</p><p class="outcome-difference">'+diffText+'</p>';
