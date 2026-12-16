@@ -25,38 +25,83 @@ async function rpc(name,args,ms=10000){
     return await r.json();
   }finally{clearTimeout(t)}
 }
+const SECS=()=>(cfg&&cfg.seconds)||60,CAP=300000;       // CAP: mesmo teto do servidor (bb_submit_score)
 function cleanEvents(ev){
-  let a=(Array.isArray(ev)?ev:[]).map(e=>({t:Math.round(Math.max(0,Math.min(31,Number(e.t)||0))*100)/100,s:Math.max(0,Math.round(Number(e.s)||0))}));
-  if(a.length>400){const keep=[a[0]],step=(a.length-2)/397;for(let i=1;i<=397;i++)keep.push(a[Math.round(i*step)]);keep.push(a[a.length-1]);a=keep}
+  const maxT=SECS()+1;
+  let a=(Array.isArray(ev)?ev:[]).map(e=>({t:Math.round(Math.max(0,Math.min(maxT,Number(e.t)||0))*100)/100,s:Math.max(0,Math.round(Number(e.s)||0))}));
+  if(a.length>500){const keep=[a[0]],step=(a.length-2)/497;for(let i=1;i<=497;i++)keep.push(a[Math.round(i*step)]);keep.push(a[a.length-1]);a=keep}
   return a;
 }
+const offlineErr=()=>{const e=new Error('offline');e.code='offline';return e};
 async function submitScore({score,matchId,events}){
-  const call=()=>rpc('bb_submit_score',{p_player_id:cfg.getId(),p_secret:secret(),p_nickname:cfg.getName(),p_score:Math.round(score),p_match_id:matchId,p_events:cleanEvents(events),p_duration:30});
+  if(!(score>=0&&score<=CAP)){const e=new Error('bad_score');e.code='bad_score';throw e}
+  if(navigator.onLine===false)throw offlineErr();
+  const call=()=>rpc('bb_submit_score',{p_player_id:cfg.getId(),p_secret:secret(),p_nickname:cfg.getName(),p_score:Math.round(score),p_match_id:matchId,p_events:cleanEvents(events),p_duration:SECS()});
   let res=await call();
   if(!res.ok&&res.error==='not_owner'){cfg.setId(cfg.uuid());rotateSecret();res=await call()}   // o id antigo foi "assumido" por outro aparelho: recomeça como jogador novo
   if(!res.ok&&res.error==='conflict'){await sleep(400);res=await call()}
   if(!res.ok){const e=new Error(res.error||'erro');e.code=res.error||'erro';throw e}
   cache=null;return res;
 }
+
+/* ---------- cópia em disco do ranking e dos rivais (para jogar sem internet) ---------- */
+const RK_KEY='frutinhas-rk-cache',RV_KEY='frutinhas-rv-cache';
+function cyrb53(str,seed=0){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0,ch;i<str.length;i++){ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return(4294967296*(2097151&h2)+(h1>>>0)).toString(36)}
+const who=()=>cyrb53(String(cfg.getId()));
+function diskGet(key){try{const o=JSON.parse(localStorage.getItem(key)||'null');return o&&o.who===who()?o:null}catch(e){return null}}
+function diskSet(key,val){try{localStorage.setItem(key,JSON.stringify({who:who(),at:Date.now(),val}))}catch(e){}}
+const fromDisk=()=>{const o=diskGet(RK_KEY);return o?{...o.val,_cached:true,_at:o.at}:null};
 async function getRanking(force,ms){
   if(!force&&cache&&Date.now()-cache.at<CACHE_MS)return cache.data;
-  const data=await rpc('bb_get_ranking',{p_player_id:cfg.getId(),p_limit:100},ms);
-  cache={at:Date.now(),data};return data;
+  if(navigator.onLine===false){const d=fromDisk();if(d)return d;throw offlineErr()}
+  try{const data=await rpc('bb_get_ranking',{p_player_id:cfg.getId(),p_limit:100},ms);cache={at:Date.now(),data};diskSet(RK_KEY,data);return data}
+  catch(e){if(e.code==='no_function')throw e;const d=fromDisk();if(d)return d;throw e}
 }
-const getRivals=(target,nickname,ms)=>rpc('bb_get_rivals',{p_player_id:cfg.getId(),p_target:Math.round(target||0),p_nickname:nickname||null,p_limit:12},ms);
+
+/* Rivais para jogar sem internet: só jogadores reais. Cada vez que a lista chega do servidor, ela é somada à cópia
+   guardada no aparelho (até 40 rivais, os mais recentes primeiro). Sem internet o jogo escolhe entre eles; se não houver
+   nenhum guardado, a partida segue sem rival (não existem bots). */
+const rk=r=>String(r.id||r.nickname);
+function saveRivals(list){
+  const o=diskGet(RV_KEY),old=o&&Array.isArray(o.val)?o.val:[],seen=new Set(),out=[];
+  for(const r of list.concat(old)){if(!r||!r.nickname||!Array.isArray(r.score_events))continue;const k=rk(r);if(seen.has(k))continue;seen.add(k);out.push(r);if(out.length>=40)break}
+  diskSet(RV_KEY,out);
+}
+async function getRivals(target,nickname,ms){
+  const offline=()=>{const o=diskGet(RV_KEY);const list=o&&Array.isArray(o.val)?o.val:[];
+    if(nickname){const f=list.find(r=>r.nickname===nickname);return f?[{...f,offline:true}]:[]}
+    return list.slice().sort((a,b)=>Math.abs((a.score||0)-target)-Math.abs((b.score||0)-target)).slice(0,12).map(r=>({...r,offline:true}))};
+  if(navigator.onLine===false)return offline();
+  try{const list=await rpc('bb_get_rivals',{p_player_id:cfg.getId(),p_target:Math.round(target||0),p_nickname:nickname||null,p_limit:12},ms);if(list&&list.length)saveRivals(list);return list}
+  catch(e){if(e.code==='no_function')throw e;return offline()}
+}
 async function rename(nick){
+  if(navigator.onLine===false)throw offlineErr();
   const res=await rpc('bb_rename',{p_player_id:cfg.getId(),p_secret:secret(),p_nickname:nick});
   if(!res.ok){const e=new Error(res.error||'erro');e.code=res.error||'erro';throw e}
   cache=null;return res;
 }
-/* Guarda a partida se o envio falhar (sem internet etc.) e tenta de novo depois. Erros "definitivos" não são guardados. */
+
+/* ---------- partida guardada (sem internet / falha) ----------
+   Só a MELHOR partida pendente fica guardada, assinada com a chave deste aparelho: editar o localStorage na mão
+   invalida a assinatura e a partida é descartada. O servidor continua conferindo tudo quando ela for enviada. */
 const PERMANENT={bad_identity:1,bad_nickname:1,bad_score:1,bad_match:1,bad_events:1};
-function savePending(run){try{localStorage.setItem(PEND_KEY,JSON.stringify({...run,name:cfg.getName(),at:Date.now()}))}catch(e){}}
+const signRun=r=>cyrb53([secret(),r.matchId,Math.round(r.score),JSON.stringify(cleanEvents(r.events))].join('|'));
+function readPending(){try{return JSON.parse(localStorage.getItem(PEND_KEY)||'null')}catch(e){return null}}
+function savePending(run){
+  try{
+    const old=readPending();
+    if(old&&old.sig===signRun(old)&&old.matchId!==run.matchId&&Number(old.score)>=Number(run.score))return;   // já há uma partida melhor guardada
+    const p={matchId:run.matchId,score:Math.round(run.score),events:cleanEvents(run.events),name:cfg.getName(),at:Date.now()};p.sig=signRun(p);
+    localStorage.setItem(PEND_KEY,JSON.stringify(p));
+  }catch(e){}
+}
 function clearPending(){try{localStorage.removeItem(PEND_KEY)}catch(e){}}
 async function flushPending(){
-  let p=null;try{p=JSON.parse(localStorage.getItem(PEND_KEY)||'null')}catch(e){}
-  if(!p||!p.matchId||Date.now()-p.at>7*864e5){clearPending();return null}
-  try{const res=await submitScore(p);clearPending();return res}
+  const p=readPending();
+  if(!p||!p.matchId||Date.now()-p.at>7*864e5||!(p.score>=0&&p.score<=CAP)||p.sig!==signRun(p)){if(p)clearPending();return null}
+  if(navigator.onLine===false)return null;
+  try{const res=await submitScore(p);clearPending();window.dispatchEvent(new CustomEvent('fruitbreak:synced',{detail:res}));return res}
   catch(e){if(PERMANENT[e.code])clearPending();throw e}
 }
 
@@ -130,6 +175,7 @@ const CSS=`
 .rk-row .sc{flex:none;color:#2f9d00;font-weight:900;font-variant-numeric:tabular-nums}
 .rk-row.me{background:rgba(28,176,246,.16);box-shadow:inset 0 0 0 2px #1cb0f6}
 .rk-row.me .nm{color:#1cb0f6}
+.rk-offline{margin:0 0 10px;padding:9px 12px;border-radius:14px;background:rgba(255,179,0,.16);box-shadow:inset 0 0 0 2px rgba(255,179,0,.5);font-size:13px;font-weight:800}
 .rk-gap{margin:4px 0 10px;text-align:center;color:var(--mut);font-size:12px;font-weight:900;letter-spacing:1px}
 .rk-sect{margin:14px 4px 8px;font-size:12px;font-weight:900;letter-spacing:1px;text-transform:uppercase;color:var(--mut)}
 .rk-msg{padding:34px 12px;text-align:center;color:var(--mut);font-weight:800}
@@ -165,6 +211,7 @@ function build(){
   // Esc fecha só o ranking (mesmo que o foco tenha se perdido) e não chega ao resto do jogo
   window.addEventListener('keydown',e=>{if(e.key==='Escape'&&isOpen()){e.stopImmediatePropagation();e.preventDefault();close()}},true);
 }
+function ago(t){const m=Math.max(1,Math.round((Date.now()-t)/6e4));return m<60?'há '+m+' min':m<1440?'há '+Math.round(m/60)+' h':'há '+Math.round(m/1440)+' dia(s)'}
 const fmt=n=>cfg.fmt(n),pts=n=>fmt(n)+(Number(n)===1?' pt':' pts');
 function avatar(name,cls=''){return '<span class="rk-av '+cls+'" style="background:'+hue(name)+'" aria-hidden="true">'+cfg.esc(ini(name))+'</span>'}
 function allRows(d){const m=new Map();(d.top||[]).concat(d.around||[]).forEach(r=>m.set(r.rank,r));return m}
@@ -199,7 +246,7 @@ function render(){
     const rt=$('#rkRetry');if(rt)rt.onclick=()=>load(true);
     watchMe();return;
   }
-  let h=hero(d);
+  let h=(d._cached?'<div class="rk-offline">📴 Sem conexão. Mostrando o ranking salvo '+ago(d._at)+'.</div>':'')+hero(d);
   if(d.total===0){body.innerHTML=h;bind();watchMe();return}
   const top=d.top||[];
   h+=podium(top);
@@ -226,7 +273,7 @@ async function saveName(){
   if(err){state.editErr=err;$('#rkNameErr').textContent=err;return}
   const ok=$('#rkNameOk');ok.disabled=true;
   try{await rename(v);cfg.setName(v);state.editing=false;await load(true);$('#rkBack').focus()}
-  catch(e){state.editErr=e.code==='bad_nickname'?'Esse nome não é permitido.':e.code==='no_function'?'Servidor ainda não atualizado.':'Não foi possível salvar. Tente de novo.';ok.disabled=false;$('#rkNameErr').textContent=state.editErr}
+  catch(e){state.editErr=e.code==='offline'?'Sem conexão. Troque o nome quando estiver online.':e.code==='bad_nickname'?'Esse nome não é permitido.':e.code==='no_function'?'Servidor ainda não atualizado.':'Não foi possível salvar. Tente de novo.';ok.disabled=false;$('#rkNameErr').textContent=state.editErr}
 }
 /* mostra a barra fixa "#N Você" quando a sua linha sai da tela */
 function watchMe(){
@@ -253,7 +300,7 @@ async function load(force){
     try{await flushPending()}catch(_){ }
     state.data=await getRanking(force);
   }catch(e){
-    state.error=e.code==='no_function'?'O servidor do jogo ainda não foi atualizado. Avise o administrador.':'Não foi possível carregar o ranking agora.';
+    state.error=e.code==='no_function'?'O servidor do jogo ainda não foi atualizado. Avise o administrador.':(e.code==='offline'||navigator.onLine===false)?'Sem conexão. Conecte-se para ver o ranking global.':'Não foi possível carregar o ranking agora.';
     if(!state.data)state.data=null;
   }finally{state.loading=false;rb.classList.remove('spin')}
   render();
@@ -262,14 +309,15 @@ function open(){
   if(!cfg)return;build();
   lastFocus=document.activeElement;
   state.editing=false;state.editErr='';
-  el.classList.add('show');$('#rkBack').focus();
+  el.classList.add('show');$('#rkBack').focus();window.dispatchEvent(new Event('fruitbreak:rank-toggle'));
   state.data=cache?cache.data:null;render();load(!cache||Date.now()-cache.at>CACHE_MS);
 }
 function close(){
   if(!el||!el.classList.contains('show'))return;
-  el.classList.remove('show');if(io){io.disconnect();io=null}
+  el.classList.remove('show');window.dispatchEvent(new Event('fruitbreak:rank-toggle'));if(io){io.disconnect();io=null}
   if(lastFocus&&lastFocus.focus)try{lastFocus.focus()}catch(e){}
 }
 const isOpen=()=>!!el&&el.classList.contains('show');
+window.addEventListener('online',()=>{if(cfg)flushPending().catch(()=>{})});
 window.FruitBreakRanking={init(c){cfg=c},submitScore,getRanking,getRivals,flushPending,savePending,clearPending,rename,open,close,isOpen,secret};
 })();

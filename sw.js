@@ -4,8 +4,9 @@
      publicada chega na hora, sem precisar subir o número do cache a cada correção.
    - Resto (sons, imagens): cache primeiro.
    - A instalação NÃO falha se um arquivo da lista estiver faltando (antes um 404 derrubava o SW inteiro). */
-const CACHE_NAME='break-fruit-shell-v30';
-const APP_FILES=['./','./index.html','./i18n.js','./loader.js','./audio-data.js','./share-card.js','./ranking.js','./nickname-filter.js','./manifest.webmanifest','./break-fruit-icon.svg','./break-fruit-icon-192.png','./break-fruit-icon-512.png','./install-break-fruit.svg'];
+const CACHE_NAME='break-fruit-shell-v31';
+const APP_FILES=['./','./index.html','./i18n.js','./loader.js','./audio-data.js','./share-card.js','./ranking.js','./narrator.js','./nickname-filter.js','./manifest.webmanifest','./break-fruit-icon.svg','./break-fruit-icon-192.png','./break-fruit-icon-512.png','./install-break-fruit.svg'];
+const FONTS='break-fruit-fonts-v1';
 const CODE=/\.(?:html|js|css|webmanifest|svg)$/i;
 
 self.addEventListener('install',event=>{
@@ -26,7 +27,13 @@ self.addEventListener('activate',event=>{
 
 self.addEventListener('fetch',event=>{
   const req=event.request,url=new URL(req.url);
-  if(req.method!=='GET'||url.origin!==self.location.origin)return;
+  if(req.method!=='GET')return;
+  if(url.origin!==self.location.origin){   // fontes do Google: guardadas na primeira visita online
+    if(/^fonts\.(googleapis|gstatic)\.com$/.test(url.hostname)){
+      event.respondWith(caches.open(FONTS).then(async c=>{const hit=await c.match(req);const net=fetch(req).then(r=>{if(r&&(r.status===200||r.type==='opaque'))c.put(req,r.clone());return r}).catch(()=>null);return hit||(await net)||Response.error()}));
+    }
+    return;
+  }
   if(req.headers.has('range'))return; // áudio/vídeo em pedaços: deixa o navegador resolver
 
   const isPage=req.mode==='navigate',isCode=isPage||CODE.test(url.pathname)||url.pathname.endsWith('/');
