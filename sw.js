@@ -4,7 +4,7 @@
      publicada chega na hora, sem precisar subir o número do cache a cada correção.
    - Resto (sons, imagens): cache primeiro.
    - A instalação NÃO falha se um arquivo da lista estiver faltando (antes um 404 derrubava o SW inteiro). */
-const CACHE_NAME='break-fruit-shell-v31';
+const CACHE_NAME='break-fruit-shell-v32';
 const APP_FILES=['./','./index.html','./i18n.js','./loader.js','./audio-data.js','./share-card.js','./ranking.js','./narrator.js','./nickname-filter.js','./manifest.webmanifest','./break-fruit-icon.svg','./break-fruit-icon-192.png','./break-fruit-icon-512.png','./install-break-fruit.svg'];
 const FONTS='break-fruit-fonts-v1';
 const CODE=/\.(?:html|js|css|webmanifest|svg)$/i;

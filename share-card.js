@@ -3,6 +3,7 @@
    Os blocos e frutas são o mesmo desenho da tela de abertura (loader.js), para manter a identidade. */
 (()=>{
 const W=1080,H=1920;
+let copy;   // textos do idioma atual (definido em render, usado também em playerCard)
 const FB='"Arial Black","Segoe UI",Impact,system-ui,sans-serif',FN='Nunito,"Segoe UI",system-ui,sans-serif';
 const P=[[255,209,64],[178,120,255],[255,105,130],[88,214,141],[255,150,60],[96,206,255]];
 const rgb=(c,k=1,a=1)=>`rgba(${Math.min(255,c[0]*k)|0},${Math.min(255,c[1]*k)|0},${Math.min(255,c[2]*k)|0},${a})`;
@@ -120,7 +121,7 @@ async function fonts(){try{await Promise.race([Promise.all([document.fonts.load(
 
 async function render(o){
   const kind=o.won?'win':o.tied?'tie':'loss',th=THEMES[kind],lang=o.lang||'en';
-  const copy=lang==='pt-BR'?{tag:'QUEBRE AS FRUTAS. SUBA NO RANKING.',points:'PONTOS',ranked:'DESAFIO RANQUEADO • 1 MINUTO',casual:'PARTIDA RANQUEADA • 1 MINUTO',cta:'JOGUE GRÁTIS • ENTRE NO RANKING',you:'VOCÊ',challenger:'DESAFIANTE'}:lang==='es'?{tag:'ROMPE FRUTAS. SUBE EN LA CLASIFICACIÓN.',points:'PUNTOS',ranked:'DESAFÍO CLASIFICATORIO • 1 MINUTO',casual:'PARTIDA CLASIFICATORIA • 1 MINUTO',cta:'JUEGA GRATIS • ENTRA EN LA CLASIFICACIÓN',you:'TÚ',challenger:'DESAFIANTE'}:{tag:'BREAK FRUIT. CLIMB THE LEADERBOARD.',points:'POINTS',ranked:'RANKED CHALLENGE • 1 MINUTE',casual:'RANKED MATCH • 1 MINUTE',cta:'PLAY FREE • JOIN THE LEADERBOARD',you:'YOU',challenger:'CHALLENGER'};
+  copy=lang==='pt-BR'?{tag:'QUEBRE AS FRUTAS. SUBA NO RANKING.',points:'PONTOS',ranked:'DESAFIO RANQUEADO • 1 MINUTO',casual:'PARTIDA RANQUEADA • 1 MINUTO',cta:'JOGUE GRÁTIS • ENTRE NO RANKING',you:'VOCÊ',challenger:'DESAFIANTE'}:lang==='es'?{tag:'ROMPE FRUTAS. SUBE EN LA CLASIFICACIÓN.',points:'PUNTOS',ranked:'DESAFÍO CLASIFICATORIO • 1 MINUTO',casual:'PARTIDA CLASIFICATORIA • 1 MINUTO',cta:'JUEGA GRATIS • ENTRA EN LA CLASIFICACIÓN',you:'TÚ',challenger:'DESAFIANTE'}:{tag:'BREAK FRUIT. CLIMB THE LEADERBOARD.',points:'POINTS',ranked:'RANKED CHALLENGE • 1 MINUTE',casual:'RANKED MATCH • 1 MINUTE',cta:'PLAY FREE • JOIN THE LEADERBOARD',you:'YOU',challenger:'CHALLENGER'};
   const [icon]=await Promise.all([loadIcon(o.iconUrl||'./break-fruit-icon.svg'),fonts()]);
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;x=cv.getContext('2d');
   const R=rng(hash((o.myName||'')+'|'+(o.rivalName||'')+'|'+o.myScore+'|'+o.rivalScore));

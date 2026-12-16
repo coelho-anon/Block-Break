@@ -150,7 +150,7 @@ button:focus-visible{outline:3px solid #ffc800;outline-offset:3px}
 @keyframes outcome-title{0%{opacity:0;transform:scale(.45) rotate(-8deg)}70%{transform:scale(1.12) rotate(2deg)}100%{opacity:1;transform:scale(1)}}
 @keyframes outcome-particles{to{transform:translate3d(-50px,-80px,0) rotate(18deg)}}
 @keyframes outcome-glow{50%{transform:scale(1.18);opacity:.55}}
-.outcome-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:0 0 12px}
+.outcome-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:0 0 12px}.outcome-actions button{transition:opacity .35s,filter .35s}.outcome-actions.locked button,#modes.lock button{opacity:.38;filter:saturate(.4);pointer-events:none}
 .outcome-actions button{font-size:14px;letter-spacing:0;padding:12px 8px}
 .outcome-actions .rematch{background:linear-gradient(135deg,#238dff,#65c8ff);color:#fff;box-shadow:0 5px 0 #176fc2}
 @media(max-width:360px){.outcome-actions{grid-template-columns:1fr}}
@@ -688,7 +688,9 @@ async function beginRankChallenge(){
   if(isRematch){fadeMusic('huayno');cdEnd=performance.now()+3000;$('msg').textContent='Prepare-se para a revanche!';return}
   let introFinished=false;const beginCountdown=()=>{if(introFinished||mode!=='rank'||introToken!==finTok)return;introFinished=true;rkFix=null;cdEnd=performance.now()+3500;$('msg').textContent='Prepare-se!'};clashIntro(raceOpponent,beginCountdown);setTimeout(beginCountdown,6500);
  }
-document.querySelectorAll('#modes button[data-m]').forEach(b=>b.onclick=()=>{rematchName='';if(b.dataset.m==='rank')beginRankChallenge();else start(b.dataset.m)});
+/* Ao acabar o tempo os botões de modo reaparecem debaixo do dedo de quem está tocando: ficam travados até a pontuação aparecer (+2,3 s) para não iniciar partida sem querer. */
+let modesLockUntil=0;function lockModes(ms){modesLockUntil=performance.now()+ms;const m=$('modes');m.classList.add('lock');setTimeout(()=>{if(performance.now()>=modesLockUntil-30)m.classList.remove('lock')},ms+40)}
+document.querySelectorAll('#modes button[data-m]').forEach(b=>b.onclick=()=>{if(performance.now()<modesLockUntil)return;rematchName='';if(b.dataset.m==='rank')beginRankChallenge();else start(b.dataset.m)});
 function charge(){playSfx('charge',.62);const cand=[];for(let r=ROWS-1;r>=ROWS-3;r--)for(let c=0;c<COLS;c++)if(!g[c][r].pw)cand.push(g[c][r]);const ts=[];for(let n=0;n<1&&cand.length;n++)ts.push(cand.splice(R()*Math.min(cand.length,COLS*1.5)|0,1)[0]);CH={ts,p:0,orbCount:0};carry=pts;pts=goal}
 function pos(t){const c=t.c;if(c==null||!g[c]||g[c].indexOf(t)<0)return null;return[c,t.y]}
 function orbs(k){if(!CH&&!O.length)return;const cr=cv.getBoundingClientRect(),br=CH?$('board').getBoundingClientRect():null;
@@ -703,7 +705,7 @@ if(mode==='rank'&&t0g&&!over)updateRaceVisual();
 if(mode==='rank'){f.style.filter=now<fire?'saturate(1.8) brightness(1.2)':'';let txt='';if(cdEnd){if(now<cdEnd)txt=String(Math.ceil((cdEnd-now)/1000));else{if(!t0g){t0g=cdEnd;$('modes').classList.add('hide');$('msg').classList.add('msg-hidden')}if(now<cdEnd+700)txt='VAI!'}}
 if(cd.textContent!==txt){cd.textContent=txt;if(txt==='VAI!')playSfx('go',.82);else if(txt)playSfx('count',.5);if(txt)cd.animate([{transform:'scale(1.8)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:300,easing:'cubic-bezier(.3,1.6,.5,1)'})}
 const tl=t0g?Math.max(0,GAME_MS-(now-t0g)):GAME_MS,sc=Math.ceil(tl/1000);if(tl>0)fadeMusic('huayno');else stopGameMusic();if(t0g&&!over&&tl>0)narrTime(tl/1000);const urgent=tl<=URGENT_MS&&tl>0;f.classList.toggle('urgent',urgent);if(urgent&&now-lastClockTick>=500){playClockTick();lastClockTick=now}else if(!urgent)lastClockTick=0;f.style.width=tl/(GAME_MS/100)+'%';f.style.backgroundColor=urgent?'#f0183d':'#58cc02';$('bgG').style.opacity=tl<URGENT_MS?0:1;$('bgR').style.opacity=tl<URGENT_MS?1:0;tt.textContent=now<fire?'FÚRIA':Math.floor(sc/60)+':'+String(sc%60).padStart(2,'0');if(now<fire&&!sfxFuryActive){sfxFuryActive=true;playSfx('fury',.62)}else if(now>=fire)sfxFuryActive=false;if(sc!==lastSc){lastSc=sc;if(t0g&&tl<URGENT_MS&&tl>0){/* tique-taque carregado do pacote de sons */tt.parentNode.animate([{transform:'scale(1.08)'},{transform:'scale(1)'}],250)}}
-if(t0g&&tl<=0&&!over){playSfx('timerEnd',.9);over=1;tr=.6;$('modes').classList.remove('hide');$('msg').classList.remove('msg-hidden');$('msg').textContent='Tempo esgotado!';setTimeout(finish,700)}}
+if(t0g&&tl<=0&&!over){playSfx('timerEnd',.9);over=1;tr=.6;$('modes').classList.remove('hide');lockModes(15000);$('msg').classList.remove('msg-hidden');$('msg').textContent='Tempo esgotado!';setTimeout(finish,700)}}
 else{fadeMusic('huayno');f.style.filter=now<fire?'saturate(1.8) brightness(1.2)':'';cd.textContent='';$('modes').classList.remove('hide');f.style.width='100%';f.style.backgroundColor='#1cb0f6';$('bgG').style.opacity=0;$('bgR').style.opacity=0;tt.textContent='Treinamento'}}
 function circ(a,b,r){x.beginPath();x.arc(a,b,r,0,7);x.fill()}
 function ell(a,b,rx,ry,ro){x.beginPath();x.ellipse(a,b,rx,ry,ro,0,7);x.fill()}
@@ -865,6 +867,8 @@ const outcome=document.createElement('section');outcome.id='challengeOutcome';ou
 const status=document.createElement('div');status.id='resStatus';status.className='res-status';status.setAttribute('role','status');status.setAttribute('aria-live','polite');
 const actions=document.createElement('div');actions.className='outcome-actions';actions.innerHTML='<button type="button" class="rematch" id="rematchNow">⚔ Próximo desafiante</button><button type="button" class="view-rank" id="viewRank">🏆 Ver ranking</button><button type="button" class="share-result" id="shareResult">↗ Compartilhar</button>';
 $('cnt').style.display='none';$('res').append(outcome,status,actions);outcomeFx(outcome,won,tied);
+/* Trava anti-toque-acidental: quem está tocando freneticamente quando o tempo acaba não reinicia sem querer nem pula a pontuação. */
+lockModes(2300);const lockBtns=[...actions.querySelectorAll('button')];lockBtns.forEach(b=>b.disabled=true);actions.classList.add('locked');setTimeout(()=>{if(!actions.isConnected)return;lockBtns.forEach(b=>b.disabled=false);actions.classList.remove('locked')},2200);
 $('rematchNow').onclick=()=>{rematchName='';finTok++;$('ov').classList.remove('show');beginRankChallenge()};
 $('viewRank').onclick=()=>FruitBreakRanking.open();
 $('shareResult').onclick=async()=>{
