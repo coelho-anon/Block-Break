@@ -54,7 +54,7 @@ const fromDisk=()=>{const o=diskGet(RK_KEY);return o?{...o.val,_cached:true,_at:
 async function getRanking(force,ms){
   if(!force&&cache&&Date.now()-cache.at<CACHE_MS)return cache.data;
   if(navigator.onLine===false){const d=fromDisk();if(d)return d;throw offlineErr()}
-  try{const data=await rpc('bb_get_ranking',{p_player_id:cfg.getId(),p_limit:100},ms);cache={at:Date.now(),data};diskSet(RK_KEY,data);return data}
+  try{const data=await rpc(SECS()===30?'bb_get_ranking':'bb_get_ranking_v2',{p_player_id:cfg.getId(),p_limit:100,...(SECS()===30?{}:{p_duration:SECS()})},ms);cache={at:Date.now(),data};diskSet(RK_KEY,data);return data}
   catch(e){if(e.code==='no_function')throw e;const d=fromDisk();if(d)return d;throw e}
 }
 
@@ -72,7 +72,7 @@ async function getRivals(target,nickname,ms){
     if(nickname){const f=list.find(r=>r.nickname===nickname);return f?[{...f,offline:true}]:[]}
     return list.slice().sort((a,b)=>Math.abs((a.score||0)-target)-Math.abs((b.score||0)-target)).slice(0,12).map(r=>({...r,offline:true}))};
   if(navigator.onLine===false)return offline();
-  try{const list=await rpc('bb_get_rivals',{p_player_id:cfg.getId(),p_target:Math.round(target||0),p_nickname:nickname||null,p_limit:12},ms);if(list&&list.length)saveRivals(list);return list}
+  try{const list=await rpc(SECS()===30?'bb_get_rivals':'bb_get_rivals_v2',{p_player_id:cfg.getId(),p_target:Math.round(target||0),p_nickname:nickname||null,p_limit:12,...(SECS()===30?{}:{p_duration:SECS()})},ms);if(list&&list.length)saveRivals(list);return list}
   catch(e){if(e.code==='no_function')throw e;return offline()}
 }
 async function rename(nick){
