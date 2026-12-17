@@ -146,7 +146,7 @@ begin
   if v_rank is not null and v_rank > v_limit then
     v_off := greatest(v_rank - 4, 0);
     select coalesce(jsonb_agg(jsonb_build_object('rank', v_off + rn, 'nickname', nickname, 'score', score,
-      'me', (player_id is not null and player_id = p_player_id) order by rn), '[]'::jsonb)
+      'me', (player_id is not null and player_id = p_player_id)) order by rn), '[]'::jsonb)
       into v_around
     from (select nickname, score, player_id,
       row_number() over (order by score desc, created_at asc, id asc) as rn
@@ -170,7 +170,7 @@ declare
   v_n integer := least(greatest(coalesce(p_limit, 12), 1), 30);
   v_t bigint; v_out jsonb;
 begin
-  if p_duration not in (30, 60) then return '[]'::jsonb; end if;
+  if p_duration is null or p_duration not in (30, 60) then return '[]'::jsonb; end if;
   v_t := coalesce(nullif(p_target, 0),
     (select score from public.block_break_leaderboard
      where player_id = p_player_id and duration_seconds = p_duration), 0);
