@@ -27,7 +27,7 @@ begin
   if v_nick is null then return jsonb_build_object('ok', false, 'error', 'bad_nickname'); end if;
   if p_score is null or p_score < 0 or p_score > c_max_score then
     return jsonb_build_object('ok', false, 'error', 'bad_score'); end if;
-  if p_duration not in (30, 60) or p_match_id is null then
+  if p_duration is null or p_duration not in (30, 60) or p_match_id is null then
     return jsonb_build_object('ok', false, 'error', 'bad_match'); end if;
 
   v_events := coalesce(p_events, '[]'::jsonb);
@@ -113,12 +113,6 @@ begin
   return jsonb_build_object('ok', true, 'nickname', v_nick);
 end $$;
 
--- Endpoint legado: CrazyGames recebe exclusivamente o ranking de 30 segundos.
-create or replace function public.bb_get_ranking(p_player_id uuid default null, p_limit integer default 100)
-returns jsonb language sql stable security definer set search_path = public, pg_temp as $$
-  select public.bb_get_ranking_v2(p_player_id, p_limit, 30)
-$$;
-
 -- Endpoint novo: GitHub Pages consulta 60s (ou a duração solicitada).
 create or replace function public.bb_get_ranking_v2(p_player_id uuid default null, p_limit integer default 100, p_duration integer default 60)
 returns jsonb language plpgsql stable security definer set search_path = public, pg_temp as $$
@@ -127,7 +121,7 @@ declare
   v_total bigint; v_rank bigint; v_off integer; r public.block_break_leaderboard%rowtype;
   v_top jsonb; v_around jsonb; v_me jsonb;
 begin
-  if p_duration not in (30, 60) then
+  if p_duration is null or p_duration not in (30, 60) then
     return jsonb_build_object('total', 0, 'limit', v_limit, 'me', null, 'top', '[]'::jsonb, 'around', '[]'::jsonb);
   end if;
   select count(*) into v_total from public.block_break_leaderboard where duration_seconds = p_duration;
@@ -142,7 +136,7 @@ begin
     end if;
   end if;
   select coalesce(jsonb_agg(jsonb_build_object('rank', rn, 'nickname', nickname, 'score', score,
-    'me', (player_id is not null and player_id = p_player_id) order by rn), '[]'::jsonb)
+    'me', (player_id is not null and player_id = p_player_id)) order by rn), '[]'::jsonb)
     into v_top
   from (select nickname, score, player_id,
     row_number() over (order by score desc, created_at asc, id asc) as rn
@@ -162,11 +156,10 @@ begin
   return jsonb_build_object('total', v_total, 'limit', v_limit, 'me', v_me, 'top', v_top, 'around', v_around);
 end $$;
 
--- Endpoint legado: rivais somente do ranking de 30 segundos.
-create or replace function public.bb_get_rivals(
-  p_player_id uuid, p_target bigint default 0, p_nickname text default null, p_limit integer default 12)
+-- Endpoint legado: CrazyGames recebe exclusivamente o ranking de 30 segundos.
+create or replace function public.bb_get_ranking(p_player_id uuid default null, p_limit integer default 100)
 returns jsonb language sql stable security definer set search_path = public, pg_temp as $$
-  select public.bb_get_rivals_v2(p_player_id, p_target, p_nickname, p_limit, 30)
+  select public.bb_get_ranking_v2(p_player_id, p_limit, 30)
 $$;
 
 create or replace function public.bb_get_rivals_v2(
@@ -211,6 +204,13 @@ begin
   )), '[]'::jsonb) into v_out from cand c;
   return v_out;
 end $$;
+
+-- Endpoint legado: rivais somente do ranking de 30 segundos.
+create or replace function public.bb_get_rivals(
+  p_player_id uuid, p_target bigint default 0, p_nickname text default null, p_limit integer default 12)
+returns jsonb language sql stable security definer set search_path = public, pg_temp as $$
+  select public.bb_get_rivals_v2(p_player_id, p_target, p_nickname, p_limit, 30)
+$$;
 
 revoke all on function public.bb_submit_score(uuid, text, text, bigint, uuid, jsonb, integer) from public;
 revoke all on function public.bb_get_ranking_v2(uuid, integer, integer) from public;
